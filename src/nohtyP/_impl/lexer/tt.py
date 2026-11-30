@@ -1,6 +1,6 @@
 from __future__ import annotations
 from nohtyP._impl.globals.decorators import regex, api_level
-from nohtyP._impl.lexer.types import *
+from nohtyP._impl.globals.types import *
 
 @regex
 @api_level(0)
