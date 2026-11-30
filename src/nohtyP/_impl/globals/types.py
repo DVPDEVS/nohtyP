@@ -1,3 +1,4 @@
+from __future__ import annotations
 from nohtyP._impl.globals.decorators import *
 from typing import Union, Literal
 
@@ -125,8 +126,8 @@ class langs:
 @api_level(0)
 class classes:
 	# Default values
-	UNSET = 'UNSET'
-	class Lexer_Known:
+	UNSET = 'UNSET' # also used for tokens bc they dont have a class
+	class Lexer_Known: # complete elements
 		class nohtyP_specific:
 			SEMICOLON           = "SEMICOLON"           #? ;
 			BAREWORD            = "BAREWORD"            #? <anything>
@@ -238,12 +239,12 @@ class classes:
 		# add whatever structures here, like comprehensions, dicts, typedecls, classes
 
 #* AST type
-@api_level(1)
+@api_level(0)
 class AST:
 	"""
 	NohtyP class for lang objects during parsing/transpilation
 	"""
-	__slots__ = ['sub_entries', 'position', 'raw_value', 'known_issues', 'language', 'classification', 'type']
+	__slots__ = ['subentries', 'position', 'raw_value', 'issues', 'language', 'classification', 'type']
 	def __init__(self,
 			position:int,
 			raw_value:str,
@@ -251,13 +252,36 @@ class AST:
 			*,
 			language:langs = langs.UNSET,
 			classification:classes = classes.UNSET
-			):
-		sub_entries:    list[AST] = []
-		position:       int = position
-		raw_value:      str = raw_value
-		known_issues:   list[str|AnyNohtyPSyntaxError] = []
-		language:       langs = language
-		classification: classes = classification
-		type:           entry_types = entry_type
+			) -> None:
+		self.subentries:    list[AST] = list()
+		self.position:       int = position
+		self.raw_value:      str = raw_value
+		self.issues:   list[str|AnyNohtyPSyntaxError] = list()
+		self.language:       langs = language
+		self.classification: classes = classification
+		self.type:           entry_types = entry_type
+	# out
+	def __str__(self) -> str: # only the current item, basic info
+		return f"'{self.raw_value}'({self.classification})@{self.position}"
+	def __repr__(self) -> str: # subitems too
+		return str(
+			"nohtyP AST form entry",
+			f"Meta: {self.classification}::{self.type} @{self.position}",
+			f"'{self.raw_value}' ({self.language})",
+			f"Issues: {len(self.issues)}",
+			f"Subentries: {len(self.subentries)}",
+			f"{(
+				f'{(
+					'\t' + line
+						for line in entry.__repr__().splitlines()
+					)}'
+				for entry in self.subentries
+			)}"
+		)
+	# in
+	def __iadd__(self, entry: AST): self.subentries.append(entry)
+	def add_subentry(self, entry: AST): self += entry
+	def __iand__(self, issue:str|AnyNohtyPSyntaxError): self.issues.append(issue)
+	def add_issue(self, issue:str|AnyNohtyPSyntaxError): self &= issue
 
 
