@@ -126,63 +126,116 @@ class langs:
 class classes:
 	# Default values
 	UNSET = 'UNSET'
-	# Names
-	IDENTIFIER = "IDENTIFIER"
-	# Literals
-	NUMBER  = "NUMBER"
-	STRING  = "STRING"
-	BOOLEAN = "BOOLEAN"
-	NONE    = "NONE"
-	LITERAL = "LITERAL"
-	# Collections
-	CONTAINER = "CONTAINER"
-	# Expressions
-	FUNCTION_CALL = "FUNCTION_CALL"
-	ATTRIBUTE     = "ATTRIBUTE"
-	INDEX         = "INDEX"
-	SLICE         = "SLICE"
-	UNARY_OP      = "UNARY_OP"
-	BINARY_OP     = "BINARY_OP"
-	COMPARISON    = "COMPARISON"
-	LOGICAL_OP    = "LOGICAL_OP"
-	TERNARY       = "TERNARY"
-	# Comprehensions
-	LIST_COMPREHENSION   = "LIST_COMPREHENSION"
-	DICT_COMPREHENSION   = "DICT_COMPREHENSION"
-	SET_COMPREHENSION    = "SET_COMPREHENSION"
-	GENERATOR_EXPRESSION = "GENERATOR_EXPRESSION"
-	# Assignment
-	BINARY_OP           = "BINARY_OP"
-	ASSIGNMENT          = "ASSIGNMENT"
-	COMPOUND_ASSIGNMENT = "COMPOUND_ASSIGNMENT"
-	# Keywords
-	MATCH    = "MATCH"
-	RETURN   = "RETURN"
-	YIELD    = "YIELD"
-	RAISE    = "RAISE"
-	BREAK    = "BREAK"
-	CONTINUE = "CONTINUE"
-	PASS     = "PASS"
-	# Definitions
-	FUNCTION = "FUNCTION"
-	LAMBDA   = "LAMBDA"
-	CLASS    = "CLASS"
-	# Imports
-	IMPORT      = "IMPORT"
-	FROM_IMPORT = "FROM_IMPORT"
-	# Context Management
-	WITH = "WITH" # undecided syntax
-	# Async
-	ASYNC_FUNCTION = "ASYNC_FUNCTION"
-	AWAIT          = "AWAIT"
-	ASYNC_FOR      = "ASYNC_FOR"   # undecided syntax
-	ASYNC_WITH     = "ASYNC_WITH" # undecided syntax
-	# Decorators
-	DECORATOR = "DECORATOR"
-	# Typing
-	TYPE_DECLARATION = "TYPE_DECLARATION"
-	...
-	# add whatever structures here, like comprehensions, dicts, typedecls, classes
+	class Lexer_Known:
+		class nohtyP_specific:
+			SEMICOLON           = "SEMICOLON"           #? ;
+			BAREWORD            = "BAREWORD"            #? <anything>
+			TYPE_DECLARATION    = "TYPE_DECLARATION"    #? optional * followed by a bareword and a :
+			CBRACKET_LEFT       = "CBRACKET_LEFT"       #? {
+			CBRACKET_RIGHT      = "CBRACKET_RIGHT"      #? }
+			BRACKET_LEFT        = "BRACKET_LEFT"        #? [
+			BRACKET_RIGHT       = "BRACKET_RIGHT"       #? ]
+			CALL                = "CALL"                #? ()
+			PAREN_LEFT          = "PAREN_LEFT"          #? (
+			PAREN_RIGHT         = "PAREN_RIGHT"         #? )
+			ASS_EQ              = "ASS_EQ"              #? =
+			FLOW_Q              = "FLOW_Q"              #? ?
+			FLOW_HASH_Q         = "FLOW_HASH_Q"         #? #?
+			FLOW_WHILE          = "FLOW_WHILE"          #? ?=
+			SYMBOL_AT           = "SYMBOL_AT"           #? @
+			TILDE               = "TILDE"               #? ~
+			CONDITION_AST_TILDE = "CONDITION_AST_TILDE" #? *~
+			ARROW_LEFT          = "ARROW_LEFT"          #? <-
+			ARROW_RIGHT         = "ARROW_RIGHT"         #? ->
+			EXCEPT_STORE        = "EXCEPT_STORE"        #? *$<insert var>
+			EXCEPT_GET          = "EXCEPT_GET"          #? $<insert var>
+			EXCEPT_HANDLE       = "EXCEPT_HANDLE"       #? *?
+			EXCEPT_SET          = "EXCEPT_SET"          #? *set -e/+e
+			KW_FETCH            = "KW_FETCH"            #? fetch
+			KW_MATCH            = "KW_MATCH"            #? match
+		class Python_native:
+			INT       = "INT"
+			FLOAT     = "FLOAT"
+			BOOL      = "BOOL"
+			NONE      = "NONE"
+			STR       = "STR"
+			KEYWORD   = "KEYWORD"
+			OP        = "OP"
+			AUGASSIGN = "AUGASSIGN"
+			BITOP     = "BITOP"
+			COMPARE   = "COMPARE"
+			LOGIC     = "LOGIC"
+			COMMA     = "COMMA"
+			DOT       = "DOT"
+			COLON     = "COLON"
+			ELLIPSIS  = "ELLIPSIS"
+			LAMBDA    = "LAMBDA"
+			YIELD     = "YIELD"
+			AWAIT     = "AWAIT"
+			ASYNC     = "ASYNC"
+			COMMENT   = "COMMENT"
+		class Generic:
+			TOKENIZER_FAIL = "TOKENIZER_FAIL" #? ¤__NOHTYP_NOT_TOKENIZABLE__¤()
+			STAR           = "STAR"           #? *
+			UNKNOWN        = "UNKNOWN"
+	class AST_Known: # abstract - structures/generic types most of all
+		# Names
+		IDENTIFIER = "IDENTIFIER"
+		# Literals
+		NUMBER  = "NUMBER"
+		STRING  = "STRING"
+		BOOLEAN = "BOOLEAN"
+		NONE    = "NONE"
+		LITERAL = "LITERAL"
+		# Collections
+		CONTAINER = "CONTAINER"
+		# Expressions
+		FUNCTION_CALL = "FUNCTION_CALL"
+		ATTRIBUTE     = "ATTRIBUTE"
+		INDEX         = "INDEX"
+		SLICE         = "SLICE"
+		UNARY_OP      = "UNARY_OP"
+		BINARY_OP     = "BINARY_OP"
+		COMPARISON    = "COMPARISON"
+		LOGICAL_OP    = "LOGICAL_OP"
+		TERNARY       = "TERNARY"
+		# Comprehensions
+		LIST_COMPREHENSION   = "LIST_COMPREHENSION"
+		DICT_COMPREHENSION   = "DICT_COMPREHENSION"
+		SET_COMPREHENSION    = "SET_COMPREHENSION"
+		GENERATOR_EXPRESSION = "GENERATOR_EXPRESSION"
+		# Assignment
+		BINARY_OP           = "BINARY_OP"
+		ASSIGNMENT          = "ASSIGNMENT"
+		COMPOUND_ASSIGNMENT = "COMPOUND_ASSIGNMENT"
+		# Keywords
+		MATCH    = "MATCH"
+		RETURN   = "RETURN"
+		YIELD    = "YIELD"
+		RAISE    = "RAISE"
+		BREAK    = "BREAK"
+		CONTINUE = "CONTINUE"
+		PASS     = "PASS"
+		# Definitions
+		FUNCTION = "FUNCTION"
+		LAMBDA   = "LAMBDA"
+		CLASS    = "CLASS"
+		# Imports
+		IMPORT      = "IMPORT"
+		FROM_IMPORT = "FROM_IMPORT"
+		# Context Management
+		WITH = "WITH" # undecided syntax
+		# Async
+		ASYNC_FUNCTION = "ASYNC_FUNCTION"
+		AWAIT          = "AWAIT"
+		ASYNC_FOR      = "ASYNC_FOR"   # undecided syntax
+		ASYNC_WITH     = "ASYNC_WITH" # undecided syntax
+		# Decorators
+		DECORATOR = "DECORATOR"
+		# Typing
+		TYPE_DECLARATION = "TYPE_DECLARATION"
+		...
+		# add whatever structures here, like comprehensions, dicts, typedecls, classes
 
 #* AST type
 @api_level(1)
