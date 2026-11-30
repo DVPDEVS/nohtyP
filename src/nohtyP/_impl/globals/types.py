@@ -104,7 +104,7 @@ class NohtyPParserSyntaxError(NohtyPBaseSyntaxError):
 AnyNohtyPSyntaxError = Union[NohtyPBaseSyntaxError, NohtyPTokenizerSyntaxError, NohtyPLexerSyntaxError, NohtyPParserSyntaxError]
 
 #* AST support - entry classification
-@api_level(0)
+@api_level(1)
 class entry_types:
 	Token   = "Token"   # raw tokens, loosely conforming
 	Lexical = "Lexical" # verified supported items (tt.py), strongly conformant
@@ -115,7 +115,7 @@ class entry_types:
 #? Lexical items match a regex form defined in lexer/tt.py, two metadata strings
 #? Abstracted form has a definable classification as per parser/types.py, overwrites one prev str
 
-@api_level(0)
+@api_level(1)
 class langs:
 	NOHTYP = "NOHTYP"
 	PYTHON = "PYTHON"
@@ -123,7 +123,7 @@ class langs:
 	# Default values
 	UNSET = 'UNSET'
 
-@api_level(0)
+@api_level(1)
 class classes:
 	# Default values
 	UNSET = 'UNSET' # also used for tokens bc they dont have a class
@@ -239,49 +239,78 @@ class classes:
 		# add whatever structures here, like comprehensions, dicts, typedecls, classes
 
 #* AST type
-@api_level(0)
+@api_level(1)
 class AST:
-	"""
-	NohtyP class for lang objects during parsing/transpilation
+	"""\
+	NohtyP class for lang objects during parsing/transpilation  \n
+	Nominally this class is intended to have a main node of `0, '', <any>, *` serving as tree root.  
+	That way it can act as a proper AST from document root :3  \n
+	Child entries SHOULD have the same type as parent.\
 	"""
 	__slots__ = ['subentries', 'position', 'raw_value', 'issues', 'language', 'classification', 'type']
-	def __init__(self,
-			position:int,
-			raw_value:str,
+	def __init__(node,
+			position: int,
+			raw_value: str,
 			entry_type: entry_types,
 			*,
-			language:langs = langs.UNSET,
-			classification:classes = classes.UNSET
+			language: langs = langs.UNSET,
+			classification: classes = classes.UNSET
 			) -> None:
-		self.subentries:    list[AST] = list()
-		self.position:       int = position
-		self.raw_value:      str = raw_value
-		self.issues:   list[str|AnyNohtyPSyntaxError] = list()
-		self.language:       langs = language
-		self.classification: classes = classification
-		self.type:           entry_types = entry_type
+		node.subentries: list[AST] = []
+		"""Children of the current node"""
+		node.position: int = position
+		"""Position in text as parsed by Tokenizer"""
+		node.raw_value: str = raw_value
+		"""Raw text value as parsed by Tokenizer"""
+		node.issues: list[str|AnyNohtyPSyntaxError] = []
+		"""Any known problems having occurred during any stage of parsing"""
+		node.language: langs = language
+		"""Lexer parsed definition origin of the node's raw value (nohtyP, Python, both/neither (Generic))"""
+		node.classification: classes = classification
+		"""Classification of the the current node (value types, structs, etc.)"""
+		node.type: entry_types = entry_type
 	# out
-	def __str__(self) -> str: # only the current item, basic info
-		return f"'{self.raw_value}'({self.classification})@{self.position}"
-	def __repr__(self) -> str: # subitems too
-		return str(
-			"nohtyP AST form entry",
-			f"Meta: {self.classification}::{self.type} @{self.position}",
-			f"'{self.raw_value}' ({self.language})",
-			f"Issues: {len(self.issues)}",
-			f"Subentries: {len(self.subentries)}",
-			f"{(
-				f'{(
-					'\t' + line
-						for line in entry.__repr__().splitlines()
-					)}'
-				for entry in self.subentries
-			)}"
-		)
+	def __str__(node) -> str: # only the current item, basic info
+		return f"'{node.raw_value}'({node.classification})@{node.position}"
+	def __repr__(node) -> str: # subitems too
+		lines = [
+			f"nohtyP AST form entry",
+			f"Meta: {node.classification}::{node.type} @{node.position}",
+			f"'{node.raw_value}' ({node.language})",
+			f"Issues: {len(node.issues)}",
+			f"Subentries: {len(node.subentries)}" ]
+		for entry in node.subentries:
+			lines.extend("\t" + line for line in repr(entry).splitlines())
+		return "\n".join(lines)
+	def __iter__(node): yield from node.subentries # 'Series' type actions
+	def __len__(node) -> int: return len(node.subentries) # 'Series' type actions
+	def __getitem__(node, index: int) -> AST: return node.subentries[index] # 'Series' type actions
+	def collect_issues(node) -> dict[int,tuple[str|AnyNohtyPSyntaxError]]:
+		"""\
+		Collect a read-only recursive dict of issues by tree index  
+		`-1` is current node, 0 onwards are children.  \n
+		```python
+		{
+			-1: ["root issue"],
+			0: {
+				-1: ["left issue"]
+			},
+			1: {
+				-1: [],
+				0: {
+					-1: ["nested issue"]
+				}
+			}
+		}
+		```"""
+		issues = {-1:tuple(node.issues)} # immutable container of shared issue references (shallow copy by-ref)
+		for entry_i, entry in enumerate(node.subentries):
+			issues[entry_i] = entry.collect_issues()
+		return issues
 	# in
-	def __iadd__(self, entry: AST): self.subentries.append(entry)
-	def add_subentry(self, entry: AST): self += entry
-	def __iand__(self, issue:str|AnyNohtyPSyntaxError): self.issues.append(issue)
-	def add_issue(self, issue:str|AnyNohtyPSyntaxError): self &= issue
+	def __iadd__(node, entry: AST): node.subentries.append(entry); return node
+	def add_subentry(node, entry: AST): node.subentries.append(entry)
+	def __iand__(node, issue:str|AnyNohtyPSyntaxError): node.issues.append(issue); return node
+	def add_issue(node, issue:str|AnyNohtyPSyntaxError): node.issues.append(issue)
 
 
