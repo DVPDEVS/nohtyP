@@ -14,6 +14,10 @@ __all__ = [
 	"NohtyPLexerSyntaxError",
 	"NohtyPParserSyntaxError",
 	"AnyNohtyPSyntaxError",
+	"entry_types",
+	"langs",
+	"classes",
+	"AST",
 ]
 
 class SPDX_License_Identifers: # https://spdx.org/licenses/
@@ -313,4 +317,14 @@ class AST:
 	def __iand__(node, issue:str|AnyNohtyPSyntaxError): node.issues.append(issue); return node
 	def add_issue(node, issue:str|AnyNohtyPSyntaxError): node.issues.append(issue)
 
+#! optional additions pulled from other types
 
+
+	# def format_list(self, include_position: bool = False) -> list[list[str, str, str]] | list[tuple[str, str, str, int]]:
+	# 	return [
+	# 		[ str(object._ltype._lang), object._ltype._name, object.value() ]
+	# 		for object in self.objectlist
+	# 	] if not include_position else [
+	# 		( str(object._ltype._lang), object._ltype._name, object.value(), object.position() )
+	# 		for object in self.objectlist
+	# 	]
