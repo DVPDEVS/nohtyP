@@ -5,7 +5,7 @@ __all__ = [
     "internal",
 ]
 
-@license(SPDX_License_Identifers.AGPL3_o)
+@license(SPDX_License_Identifers.AGPL3_O)
 @api_level(0)
 class internal:
     """Internal APIs"""
