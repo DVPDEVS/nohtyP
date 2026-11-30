@@ -10,10 +10,10 @@ __all__ = [
 class internal:
     """Internal APIs"""
     #? this class is imported in __init__.py at root level
+    class types:
+        from nohtyP._impl.globals.types import entry_types, langs, classes, AST
     class lexer:
         class objects:
             # class TT:
             #     from nohtyP.lexer.identifier import TT, TT_CTX, TT_NOHTYP, TT_PYTHON, REGEX_TT
-            class types:
-                from nohtyP._impl.globals.types import SPDX_License_Identifers, NohtyPBaseSyntaxError, NohtyPInternalFailure, NohtyPTokenizerInternalFailure, NohtyPLexerInternalFailure, NohtyPParserInternalFailure, NohtyPTranspilerInternalFailure, NohtyPTokenizerSyntaxError, NohtyPLexerSyntaxError, NohtyPParserSyntaxError, AnyNohtyPSyntaxError, entry_types, langs, classes, AST
             from nohtyP._impl.lexer.utils import lex_helpers
