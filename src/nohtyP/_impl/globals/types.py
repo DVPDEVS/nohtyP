@@ -291,26 +291,44 @@ class AST:
 	def __getitem__(node, index: int) -> AST: return node.subentries[index] # 'Series' type actions
 	def collect_issues(node) -> dict[int,tuple[str|AnyNohtyPSyntaxError]]:
 		"""\
-		Collect a read-only recursive dict of issues by tree index  
+		Collect a read-only recursive dict of issues by tree index  \n
 		`-1` is current node, 0 onwards are children.  \n
 		```python
 		{
-			-1: ["root issue"],
-			0: {
-				-1: ["left issue"]
-			},
-			1: {
-				-1: [],
-				0: {
-					-1: ["nested issue"]
-				}
-			}
+		    -1: ("root issue"),
+		    0: {
+		        -1: ("left issue")
+		    },
+		    1: {
+		        -1: (),
+		        0: {
+		            -1: ("nested issue")
+		        }
+		    }
 		}
 		```"""
 		issues = {-1:tuple(node.issues)} # immutable container of shared issue references (shallow copy by-ref)
 		for entry_i, entry in enumerate(node.subentries):
 			issues[entry_i] = entry.collect_issues()
 		return issues
+	def collect_issue_count(node) -> int:
+		"""Sum up count of issues recursively"""
+		return len(node.issues) + sum(
+			(entry.collect_issue_count() for entry in node.subentries)
+			)
+	def collect_issues_by_position(node) -> dict[int, tuple[str|AnyNohtyPSyntaxError]]:
+		"""\
+		Recursively collect issues in a 1D dict, associated with position  \n
+		```python
+		{
+		    0: ('issue'),
+		    1: (
+		        'issue-two',
+		        'issue::3',
+		        ),
+		}
+		```"""
+		...
 	# in
 	def __iadd__(node, entry: AST): node.subentries.append(entry); return node
 	def add_subentry(node, entry: AST): node.subentries.append(entry)
