@@ -289,7 +289,7 @@ class AST:
 	def __iter__(node): yield from node.subentries # 'Series' type actions
 	def __len__(node) -> int: return len(node.subentries) # 'Series' type actions
 	def __getitem__(node, index: int) -> AST: return node.subentries[index] # 'Series' type actions
-	def collect_issues(node) -> dict[int,tuple[str|AnyNohtyPSyntaxError]]:
+	def collect_issues(node) -> dict[int,tuple[str|AnyNohtyPSyntaxError, ...]]:
 		"""\
 		Collect a read-only recursive dict of issues by tree index  \n
 		`-1` is current node, 0 onwards are children.  \n
@@ -316,7 +316,7 @@ class AST:
 		return len(node.issues) + sum(
 			(entry.collect_issue_count() for entry in node.subentries)
 			)
-	def _collect_issues_by_position(node) -> dict[int, tuple[str|AnyNohtyPSyntaxError]]:
+	def collect_issues_by_position(node) -> dict[int, tuple[str|AnyNohtyPSyntaxError, ...]]:
 		"""\
 		Recursively collect issues in a 1D dict, associated with position  \n
 		```python
@@ -328,11 +328,13 @@ class AST:
 		        ),
 		}
 		```"""
-		issues = {node.position:tuple(node.issues)} #! theres no guarantee every subentry has a unique position.
-		# TODO: ensure collect_issues_by_position position field is unique
-		for entry in node.subentries:
-			... # TODO: extend dict somehow
-		return issues
+		collected: dict[int, list] = {}
+		def walk(n) -> None:
+			collected.setdefault(n.position, []).extend(n.issues)
+			for entry in n.subentries:
+				walk(entry)
+		walk(node)
+		return {pos: tuple(items) for pos, items in collected.items()}
 	# in
 	def __iadd__(node, entry: AST): node.subentries.append(entry); return node
 	def add_subentry(node, entry: AST): node.subentries.append(entry)
