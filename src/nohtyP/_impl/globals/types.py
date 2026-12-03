@@ -316,7 +316,7 @@ class AST:
 		return len(node.issues) + sum(
 			(entry.collect_issue_count() for entry in node.subentries)
 			)
-	def collect_issues_by_position(node) -> dict[int, tuple[str|AnyNohtyPSyntaxError]]:
+	def _collect_issues_by_position(node) -> dict[int, tuple[str|AnyNohtyPSyntaxError]]:
 		"""\
 		Recursively collect issues in a 1D dict, associated with position  \n
 		```python
@@ -328,7 +328,11 @@ class AST:
 		        ),
 		}
 		```"""
-		...
+		issues = {node.position:tuple(node.issues)} #! theres no guarantee every subentry has a unique position.
+		# TODO: ensure collect_issues_by_position position field is unique
+		for entry in node.subentries:
+			... # TODO: extend dict somehow
+		return issues
 	# in
 	def __iadd__(node, entry: AST): node.subentries.append(entry); return node
 	def add_subentry(node, entry: AST): node.subentries.append(entry)
