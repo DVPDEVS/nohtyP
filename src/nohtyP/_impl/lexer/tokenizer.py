@@ -550,7 +550,7 @@ class funcs:
 					result.add_subentry(AST(i, char, entry_types.Token))
 				continue
 			# fallback (improve later)
-			entry = AST(i, char, entry_types.Token)
+			entry = AST(i, f"¤( ´{char}´ )¤", entry_types.Token) # also new formatting for unknown tokens (4 chars each side, slice out with [4:-4])
 			entry.add_issue(NohtyPTokenizerSyntaxError())
 			result.add_subentry(entry)
 		return result
