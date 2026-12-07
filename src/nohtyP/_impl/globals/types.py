@@ -1,6 +1,7 @@
 from __future__ import annotations
-from nohtyP._impl.globals.decorators import *
-from typing import Union, Literal, Any
+from nohtyP._impl.globals.decorators import api_level
+from typing import Union, Any
+from nohtyP._impl.globals.spdx import SPDX_License_Identifers
 
 __all__ = [
 	"SPDX_License_Identifers",
@@ -19,18 +20,6 @@ __all__ = [
 	"classes",
 	"AST",
 ]
-
-class SPDX_License_Identifers: # https://spdx.org/licenses/
-	"""Enum of license identifiers. Shorthand name, SPDX ID value"""
-	AGPL3_O: Literal[''] = "AGPL-3.0-only"
-	AGPL3_L: Literal[''] = "AGPL-3.0-or-later"
-	LGPL3_O: Literal[''] = "LGPL-3.0-only"
-	LGPL3_L: Literal[''] = "LGPL-3.0-or-later"
-	CCA4I:   Literal[''] = "CC-BY-4.0"
-	MPL2:    Literal[''] = "MPL-2.0"
-#* Comment style
-#* Single-line comment in any style, eg. `# ` followed by the text `SPDX-License-Identifier`, a colon and whitespace,`: ` then the unquoted ID.
-#? Should avoid false positive parsing.
 
 #! NohtyP errors
 class NohtyPBaseSyntaxError(RuntimeError):

@@ -74,6 +74,19 @@
             },
             "problemMatcher": [],
         },
+        {
+            "label": "Run tokenizer unittests",
+            "type": "shell",
+            "command": "python",
+            "args": ["-m", "nohtyP._dev.unit_tests.tokenizer", "${input:unittest_args}"],
+            "options": {
+                "cwd": "${workspaceFolder}/src",
+                "env": {
+                    "PYTHONPATH": "${workspaceFolder}/src"
+                }
+            },
+            "problemMatcher": [],
+        },
     ],
     "inputs": [
         {

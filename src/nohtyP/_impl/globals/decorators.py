@@ -48,7 +48,7 @@ def test(_obj: Callable|type|object|Any|any) -> Callable|type|object|Any|any:
 	setattr(_obj, "_TEST_OBJECT",True)
 	return _obj
 
-from .types import SPDX_License_Identifers
+from nohtyP._impl.globals.spdx import SPDX_License_Identifers
 def license(license: SPDX_License_Identifers) -> Callable|type|object|Any|any:
 	"""Decorator to register an SDPX license ID.  \n
 	`<OBJ>.SPDX_LICENSE_IDENTIFIER == "<identifier>"`"""
