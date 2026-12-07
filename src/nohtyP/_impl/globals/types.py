@@ -337,9 +337,9 @@ class AST:
 		}
 		```"""
 		collected: dict[int, list] = {}
-		def walk(n) -> None:
-			collected.setdefault(n.position, []).extend(n.issues)
-			for entry in n.subentries:
+		def walk(entry) -> None:
+			collected.setdefault(entry.position, []).extend(entry.issues)
+			for entry in entry.subentries:
 				walk(entry)
 		walk(node)
 		return {pos: tuple(items) for pos, items in collected.items()}
