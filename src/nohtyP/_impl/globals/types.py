@@ -343,12 +343,34 @@ class AST:
 				walk(entry)
 		walk(node)
 		return {pos: tuple(items) for pos, items in collected.items()}
-	def collect_entries_by_position(node,
+	def collect_entries(node,
 		position_field: bool = True,
 		value_field: bool = True,
-		meta_field: bool = True
-		) -> list[int|str|dict[str, Any]]:
-		...
+		meta_field: bool = True,
+		) -> list[list[int|str|dict[str, Any]]]:
+		"""\
+        Recursively collect the tree as a flat, depth-first list of entries  \n
+        Each entry is a list of the enabled fields, in this order:  \n
+        position, raw value, meta dict (language, type, classification)  \n
+        ```python
+        [
+            [0, '', {'language': ..., 'type': ..., 'classification': ...}],
+            [4, 'x', {'language': ..., 'type': ..., 'classification': ...}],
+        ]
+        ```"""
+		collected: list[list[int|str|dict[str, Any]]] = []
+		def walk(entry: AST) -> None:
+			entry: list[int|str|dict[str, Any]] = []
+			if position_field:
+				entry.append(entry.position)
+			if value_field:
+				entry.append(entry.raw_value)
+			if meta_field:
+				entry.append({'language': entry.language, 'type': entry.type, 'classification': entry.classification})
+			collected.append(entry)
+			for child in entry.subentries: walk(child)
+		walk(node)
+		return collected
 	# in
 	def __iadd__(node, entry: AST): node.subentries.append(entry); return node
 	def add_subentry(node, entry: AST): node.subentries.append(entry)
