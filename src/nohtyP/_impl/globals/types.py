@@ -1,6 +1,6 @@
 from __future__ import annotations
 from nohtyP._impl.globals.decorators import *
-from typing import Union, Literal
+from typing import Union, Literal, Any
 
 __all__ = [
 	"SPDX_License_Identifers",
@@ -272,8 +272,15 @@ class AST:
 		node.language: langs = language
 		"""Lexer parsed definition origin of the node's raw value (nohtyP, Python, both/neither (Generic))"""
 		node.classification: classes = classification
-		"""Classification of the the current node (value types, structs, etc.)"""
+		"""Classification of the the current node (value types, structures, keywords, etc. )"""
 		node.type: entry_types = entry_type
+		"""Type of node.  \n
+		```plaintext
+		Token   == Loosely conforming token strings, raw value
+		Lexical == Lexically identified items
+		ASTForm == Abstract grouping
+		```
+		"""
 	# out
 	def __str__(node) -> str: # only the current item, basic info
 		return f"'{node.raw_value}'({node.classification})@{node.position}"
@@ -336,6 +343,12 @@ class AST:
 				walk(entry)
 		walk(node)
 		return {pos: tuple(items) for pos, items in collected.items()}
+	def collect_entries_by_position(node,
+		position_field: bool = True,
+		value_field: bool = True,
+		meta_field: bool = True
+		) -> list[int|str|dict[str, Any]]:
+		...
 	# in
 	def __iadd__(node, entry: AST): node.subentries.append(entry); return node
 	def add_subentry(node, entry: AST): node.subentries.append(entry)
