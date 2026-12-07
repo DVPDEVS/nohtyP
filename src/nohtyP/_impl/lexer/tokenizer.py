@@ -12,8 +12,8 @@ __all__ = [
 
 @api_level(0)
 class funcs:
-	def tokenize_str(text :str) -> TokenSeries:
-		result = TokenSeries()
+	def tokenize_str(text :str) -> AST:
+		result = AST(0, '', entry_types.Token)
 		txtlen = len(text)
 		#* loop over text, check for whitespace / semicolon, append to result
 		#* separate on all valid operators, too
@@ -29,7 +29,7 @@ class funcs:
 				continue
 			# begin with simpler tokens starts
 			elif char in ";,~@:.": #* ; , ~ @ : .
-				result.append((char,i))
+				result.add_subentry(AST(i, char, entry_types.Token))
 				continue
 			## brackets
 			elif char == "(": #* ( ()
@@ -40,10 +40,10 @@ class funcs:
 					if char == ")":
 						token += char
 						skips += 1
-				result.append((token,i))
+				result.add_subentry(AST(i, token, entry_types.Token))
 				continue
 			elif char in "){}[]": #* ) { } [ ]
-				result.append((char,i))
+				result.add_subentry(AST(i, char, entry_types.Token))
 				continue
 			## ops
 			elif char == "/": #* / // /= //=
@@ -60,7 +60,7 @@ class funcs:
 					if char == "=": # fails anyways if next char isnt assigned
 						token += char
 						skips += 1
-				result.append((token,i))
+				result.add_subentry(AST(i, token, entry_types.Token))
 				continue
 			elif char == "^": #* ^ ^=
 				token = char
@@ -70,7 +70,7 @@ class funcs:
 					if char == "=":
 						token += char
 						skips += 1
-				result.append((token,i))
+				result.add_subentry(AST(i, token, entry_types.Token))
 				continue
 			elif char == "%": #* % %=
 				token = char
@@ -80,7 +80,7 @@ class funcs:
 					if char == "=":
 						token += char
 						skips += 1
-				result.append((token,i))
+				result.add_subentry(AST(i, token, entry_types.Token))
 				continue
 			elif char == "&": #* & &=
 				token = char
@@ -90,7 +90,7 @@ class funcs:
 					if char == "=":
 						token += char
 						skips += 1
-				result.append((token,i))
+				result.add_subentry(AST(i, token, entry_types.Token))
 				continue
 			elif char == "!": #* ! !=
 				token = char
@@ -100,7 +100,7 @@ class funcs:
 					if char == "=":
 						token += char
 						skips += 1
-				result.append((token,i))
+				result.add_subentry(AST(i, token, entry_types.Token))
 				continue
 			elif char == "|": #* | |=
 				token = char
@@ -110,7 +110,7 @@ class funcs:
 					if char == "=":
 						token += char
 						skips += 1
-				result.append((token,i))
+				result.add_subentry(AST(i, token, entry_types.Token))
 				continue
 			elif char == "=": #* = ==
 				token = char
@@ -120,7 +120,7 @@ class funcs:
 					if char == "=":
 						token += char
 						skips += 1
-				result.append((token,i))
+				result.add_subentry(AST(i, token, entry_types.Token))
 				continue
 			elif char == "?": #* ? ?=
 				token = char
@@ -130,7 +130,7 @@ class funcs:
 					if char == "=":
 						token += char
 						skips += 1
-				result.append((token,i))
+				result.add_subentry(AST(i, token, entry_types.Token))
 				continue
 			elif char == "$": #* $variable
 				token = char
@@ -151,10 +151,10 @@ class funcs:
 							else: counter -= 1
 							break
 						skips += counter - 1
-					result.append((token,i))
+					result.add_subentry(AST(i, token, entry_types.Token))
 					continue
 				else:
-					result.append((char,i))
+					result.add_subentry(AST(i, char, entry_types.Token))
 			# various
 			elif char == "*": #* * *? *: *~ *type: *$variable *= ** **=
 				token = char
@@ -165,7 +165,7 @@ class funcs:
 					if char in "?:~":
 						token += char
 						skips += 1
-						result.append((token,i))
+						result.add_subentry(AST(i, token, entry_types.Token))
 						continue
 					# then error value assignment
 					elif char == "$":
@@ -186,7 +186,7 @@ class funcs:
 											token += char
 											continue
 									break
-						result.append((token,i))
+						result.add_subentry(AST(i, token, entry_types.Token))
 						skips += counter-1
 						continue
 					# check for type decl
@@ -204,7 +204,7 @@ class funcs:
 									continue
 								else: counter -= 1
 							break
-						result.append((token,i))
+						result.add_subentry(AST(i, token, entry_types.Token))
 						skips += counter
 						continue
 					# lastly the easiest checks
@@ -217,7 +217,7 @@ class funcs:
 								char = text[next_val]
 						if char == "=": # fails anyways if next char isnt assigned
 							token += char
-				result.append((token,i))
+				result.add_subentry(AST(i, token, entry_types.Token))
 				continue
 			elif re.match(r"[a-zA-Z_]", char): #* barewords strings
 				next_val = min(i+6, txtlen-1)
@@ -261,7 +261,7 @@ class funcs:
 											counter += 1
 									else: break
 								skips += counter+len(stringtype)+1 # string length + string decl
-								result.append((token,i))
+								result.add_subentry(AST(i, token, entry_types.Token))
 								continue
 							## multiline quotes
 							elif len(quote) == 3:
@@ -287,13 +287,13 @@ class funcs:
 									else: break
 								#! break out even with an unclosed string. warn in validation instead, prioritize avoiding errors
 								skips += counter+len(stringtype)+5 # string length + string decl
-								result.append((token,i))
+								result.add_subentry(AST(i, token, entry_types.Token))
 								continue
 							# invalid quote or empty single quoted string
-							result.append((stringtype + quote,i))
+							result.add_subentry(AST(i, stringtype + quote, entry_types.Token))
 							skips += 1
 						else: # invalid string type, assume it to be a bareword instead
-							result.append((stringtype,i))
+							result.add_subentry(AST(i, stringtype, entry_types.Token))
 							skips += len(stringtype)-1
 							continue
 					else:
@@ -309,10 +309,10 @@ class funcs:
 									token += char
 									continue
 							break
-						result.append((token,i))
+						result.add_subentry(AST(i, token, entry_types.Token))
 						skips += counter - 1
 						continue
-				result.append((token,i))
+				result.add_subentry(AST(i, token, entry_types.Token))
 				# TODO: this may need correction in parsing though. later investigate if this causes issues and nmw add guards
 			elif char == "#": #* comment #?
 				token = char
@@ -321,7 +321,7 @@ class funcs:
 					char = text[next_val]
 					if char == "?":
 						token += char
-						result.append((token,i))
+						result.add_subentry(AST(i, token, entry_types.Token))
 						skips += 1
 						continue
 					else:
@@ -336,7 +336,7 @@ class funcs:
 									token += char
 									continue
 							break
-				result.append((token,i))
+				result.add_subentry(AST(i, token, entry_types.Token))
 				skips += counter+1
 				continue
 			elif char in "'\"": #* strings
@@ -371,7 +371,7 @@ class funcs:
 									counter += 1
 							else: break
 						skips += counter+1 # string length + string decl
-						result.append((token,i))
+						result.add_subentry(AST(i, token, entry_types.Token))
 						continue
 					## multiline quotes
 					elif len(quote) == 3:
@@ -397,10 +397,10 @@ class funcs:
 							else: break
 						#! break out even with an unclosed string. warn in validation instead, prioritize avoiding errors
 						skips += counter+5 # string length + string decl
-						result.append((token,i))
+						result.add_subentry(AST(i, token, entry_types.Token))
 						continue
 				# invalid quote or empty single quoted string
-				result.append((quote,i))
+				result.add_subentry(AST(i, quote, entry_types.Token))
 				skips += 1
 				# TODO: this may need correction in parsing though. later investigate if this causes issues and nmw add guards
 			# arrows, numbers and such
@@ -412,7 +412,7 @@ class funcs:
 					if char == "=":
 						token += char
 						skips += 1
-				result.append((token,i))
+				result.add_subentry(AST(i, token, entry_types.Token))
 				continue
 			elif char == "<": #* < <- << <= <<=
 				token = char
@@ -422,7 +422,7 @@ class funcs:
 					if char == "-":
 						token += char
 						skips += 1
-						result.append((token,i))
+						result.add_subentry(AST(i, token, entry_types.Token))
 						continue
 					char = text[next_val]
 					if char == "<":
@@ -434,7 +434,7 @@ class funcs:
 					if char == "=": # fails anyways if next char isnt assigned
 						token += char
 						skips += 1
-				result.append((token,i))
+				result.add_subentry(AST(i, token, entry_types.Token))
 				continue
 			elif char == ">": #* > >> >= >>=
 				token = char
@@ -450,7 +450,7 @@ class funcs:
 					if char == "=": # fails anyways if next char isnt assigned
 						token += char
 						skips += 1
-				result.append((token,i))
+				result.add_subentry(AST(i, token, entry_types.Token))
 				continue
 			elif char == "-": #* - -> -=
 				token = char
@@ -460,7 +460,7 @@ class funcs:
 					if char in ">=":
 						token += char
 						skips += 1
-				result.append((token,i))
+				result.add_subentry(AST(i, token, entry_types.Token))
 				continue
 			elif char in "0123456789": #* 0 0.0 111_22 1_22.0 0b0 0X0 0o7 1e7 3.5E-7
 				non_decimal = 0
@@ -545,14 +545,16 @@ class funcs:
 									skips -= 1
 							break
 					skips += counter-1-non_decimal
-					result.append((token,i))
+					result.add_subentry(AST(i, token, entry_types.Token))
 				else:
-					result.append((char,i))
+					result.add_subentry(AST(i, char, entry_types.Token))
 				continue
 			# fallback (improve later)
-			result.append((f"¤__NOHTYP_NOT_TOKENIZABLE__¤({char})",i))
+			entry = AST(i, char, entry_types.Token)
+			entry.add_issue(NohtyPTokenizerSyntaxError())
+			result.add_subentry(entry)
 		return result
-	def tokenize_file(file_path :str|Path) -> TokenSeries:
+	def tokenize_file(file_path :str|Path) -> AST:
 		path = Path(file_path)
 		try:
 			if not path.is_file():
@@ -563,12 +565,12 @@ class funcs:
 			raise ValueError(f"Unable to open the provided file path. Error;\n{e}")
 
 # shadowing with equivalent signature for imports
-def tokenize_str(text :str) -> TokenSeries:
+def tokenize_str(text :str) -> AST:
 	try:
 		return funcs.tokenize_str(text)
 	except Exception as e:
 		raise NohtyPTokenizerInternalFailure(*e.args)
-def tokenize_file(file_path :str|Path) -> TokenSeries:
+def tokenize_file(file_path :str|Path) -> AST:
 	try:
 		return funcs.tokenize_file(file_path)
 	except Exception as e:

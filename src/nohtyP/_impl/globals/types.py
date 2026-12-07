@@ -83,7 +83,8 @@ class NohtyPTranspilerInternalFailure(NohtyPInternalFailure):
 class NohtyPTokenizerSyntaxError(NohtyPBaseSyntaxError):
 	"""
 	Tokenizer error:  \n
-	Failure to tokenize the input.
+	Failure to tokenize the input.  \n
+	By definition, represents the input not being a recognizable token.
 	"""
 	def __init__(self, message: str, cause: str|tuple[str,int] = "Unknown") -> None:
 		super().__init__(message, cause)
