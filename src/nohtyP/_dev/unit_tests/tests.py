@@ -2,8 +2,8 @@ import unittest
 from sys import argv
 # from nohtyP.lexer.identifier import TT
 from nohtyP._impl.globals.decorators import *
+from nohtyP._impl.globals.types import *
 from nohtyP._impl.lexer.tokenizer import *
-from nohtyP._impl.lexer.types import *
 from nohtyP._impl.lexer.identifier import Identify
 
 __all__ = [
@@ -28,6 +28,9 @@ class modes:
 #         @api_level(1)
 #         def tested(): ...
 #         self.assertEqual(tested.__getattribute__("__NOHTYP_API_LEVEL"), "PUBLIC")
+
+# TODO: Add list reformatting to AST node type
+# tests require reformatting the AST - its impractical to hardcode AST nodes here.
 
 @test
 class Tokenizer(unittest.TestCase):
