@@ -265,14 +265,14 @@ class AST:
         ```"""
 		collected: list[list[int|str|dict[str, Any]]] = []
 		def walk(entry: AST) -> None:
-			entry: list[int|str|dict[str, Any]] = []
+			temp_entry: list[int|str|dict[str, Any]] = []
 			if position_field:
-				entry.append(entry.position)
+				temp_entry.append(entry.position)
 			if value_field:
-				entry.append(entry.raw_value)
+				temp_entry.append(entry.raw_value)
 			if meta_field:
-				entry.append({'language': entry.language, 'type': entry.type, 'classification': entry.classification})
-			collected.append(entry)
+				temp_entry.append({'language': entry.language, 'type': entry.type, 'classification': entry.classification})
+			collected.append(temp_entry)
 			for child in entry.subentries: walk(child)
 		walk(node)
 		return collected

@@ -1,5 +1,6 @@
 # Run the tokenizer tests
-from .tests import *
+from .tests import modes, Tokenizer
+import unittest
 from sys import argv
 
 test_set = [
