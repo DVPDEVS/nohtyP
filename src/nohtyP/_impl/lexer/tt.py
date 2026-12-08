@@ -8,8 +8,8 @@ class TT: # class so deco works
 	"""\
 	`.ELEM` holds regex definitions for lexically identifying elements.
 	"""
-	ELEM: dict[classes.Lexer_Known, str] = {
-		#! nohtyP elements
+	ELEM: dict[langs, dict[classes.Lexer_Known, str]] = {
+		langs.NOHTYP: { #! nohtyP elements
 		classes.Lexer_Known.nohtyP_specific.SEMICOLON           : r";", # shouldnt require boundaries but they wont hurt either #? ;
 		classes.Lexer_Known.nohtyP_specific.BAREWORD            : r"^(?![0-9])\w+$",                #? <anything>                                #* sauce: https://regex101.com/r/L0MnX3/3 
 		classes.Lexer_Known.nohtyP_specific.TYPE_DECLARATION    : r"^\*?(?![0-9])\w+\:$",           #? optional * followed by a bareword and a : #* sauce: https://regex101.com/r/lhwcEL/2 
@@ -35,7 +35,7 @@ class TT: # class so deco works
 		classes.Lexer_Known.nohtyP_specific.EXCEPT_SET          : r"(?<!\.)\*set\ [-+]e(?!\.)",     #? *set -e/+e # case sensitive               #* sauce: https://regex101.com/r/3QG7Y0/1 
 		classes.Lexer_Known.nohtyP_specific.KW_FETCH            : r"(?<!\.)fetch(?!\.)",            #? fetch      # case sensitive
 		classes.Lexer_Known.nohtyP_specific.KW_MATCH            : r"(?<!\.)match(?!\.)",            #? match      # case sensitive
-		#! Python elements
+		}, langs.PYTHON: { #! Python elements
 		# --- literals ---
 		classes.Lexer_Known.Python_native.INT   : r"[+-]?(?:0b[01_]+|0o[0-7_]+|0x[\da-fA-F_]+|\d[\d_]*)(?![\w.])",             # Native int   -> 123, 0, -42, 0b1010, 0o77, 0xFF
 		classes.Lexer_Known.Python_native.FLOAT : r"[+-]?(?:\d[\d_]*\.\d[\d_]*|\.\d[\d_]*|\d[\d_]*\.)(?:[eE][+-]?\d+)?",       # Native float -> 1.23, .5, 10., 1e10, -3.4e-2
@@ -57,8 +57,9 @@ class TT: # class so deco works
 		classes.Lexer_Known.Python_native.ELLIPSIS : r"\.\.\.", # Ellipsis object     -> ... 
 		# --- misc ---
 		classes.Lexer_Known.Python_native.COMMENT : r"#.*", # Comment -> # comment text #! only really relevant in parser/lexical validation
-		#! Generic elements
+		}, langs.GENERIC: { #! Generic elements
 		classes.Lexer_Known.Generic.TOKENIZER_FAIL : r"¤( ´.+´ )¤", #? ¤( ´´ )¤
 		classes.Lexer_Known.Generic.STAR           : r"\*",                          #? *
 		classes.Lexer_Known.Generic.UNKNOWN        : r".*", 
+		}
 	}

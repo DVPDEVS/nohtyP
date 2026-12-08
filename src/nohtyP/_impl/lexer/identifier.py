@@ -9,27 +9,63 @@ import re
 @api_level(0)
 class Identify:
 	"""Identify lexical objects"""
-	def identify_single(element :tuple[str,int]) -> AST:
-		"""Try to identify a single lexical object in a `str` container"""
+	def identify_single(node :AST) -> AST:
+		"""\
+		Try to lexically identify a single AST node.  \n
+		Modify the node if identifiable.
+		"""
 		try:
-			elem_string :str = element[0]
-			for object, regex_string in TT.ELEM.items():
-				if re.match(regex_string, elem_string):
-					if object == TT.ELEM[classes.Lexer_Known.Generic.TOKENIZER_FAIL][1]: #? Comparing the `LexType` object
-						ret = AST(element, object)
-						#* should check if it matches anyways
-						# ret & NohtyPTokenizerSyntaxError("Unknown object", element)
-						return ret
-					if object == TT.ELEM[classes.Lexer_Known.Generic.UNKNOWN][1]: #? Comparing the `LexType` object
-						ret = AST(element, object)
-						ret.add_issue(NohtyPError.NohtyPLexerSyntaxError("Unknown object"))
-						return ret
-					return AST(element, object)
-			# shouldnt be possible to reach this branch. might raise an internal error here bc it just should not happen
-			ret = AST(ele)
-			NohtyPError.NohtyPLexerInternalFailure(f"Failed to identify element.")
+			#! nohtyP specific
+			for cls, regex_string in TT.ELEM[langs.NOHTYP].items():
+				if re.match(regex_string, node.raw_value): #* matched a known lexical form
+					node.language = langs.NOHTYP
+					node.classification = cls
+					node.type = entry_types.Lexical
+					return node
+			#! Python specific
+			for cls, regex_string in TT.ELEM[langs.PYTHON].items():
+				if re.match(regex_string, node.raw_value): #* matched a known lexical form
+					node.language = langs.PYTHON
+					node.classification = cls
+					node.type = entry_types.Lexical
+					return node
+			#! Generic
+			for cls, regex_string in TT.ELEM[langs.GENERIC].items():
+				if re.match(regex_string, node.raw_value):
+					if cls == classes.Lexer_Known.Generic.TOKENIZER_FAIL:
+						#* check if it matches the internal value
+						for cls, regex_string in TT.ELEM[langs.NOHTYP].items():
+							if re.match(regex_string, node.raw_value):
+								node.language = langs.NOHTYP
+								node.classification = cls
+								node.type = entry_types.Lexical
+								return node
+						for cls, regex_string in TT.ELEM[langs.PYTHON].items():
+							if re.match(regex_string, node.raw_value):
+								node.language = langs.PYTHON
+								node.classification = cls
+								node.type = entry_types.Lexical
+								return node
+						#* no matches
+						node.language = langs.UNSET
+						node.classification = classes.UNSET
+						node.type = entry_types.Lexical
+						return node
+					if cls == classes.Lexer_Known.Generic.UNKNOWN:
+						node.add_issue(NohtyPError.NohtyPLexerSyntaxError("Unknown object"))
+						node.language = langs.UNSET
+						node.classification = classes.UNSET
+						node.type = entry_types.Lexical
+						return node
+					#* matched a known lexical form
+					node.language = langs.UNSET
+					node.classification = cls
+					node.type = entry_types.Lexical
+					return node
 		except Exception as e:
-			raise NohtyPLexerInternalFailure from e
+			raise NohtyPError.NohtyPLexerInternalFailure(f"Internal Lexer failure occurred:\n{e}") from e
+		# shouldnt be possible to reach this point.
+		raise NohtyPError.NohtyPLexerInternalFailure(f"Failed to identify element :\n{repr(node)}")
 	def identify_series(elements :TokenSeries) -> ASTSeries:
 		try:
 			result = ASTSeries()
