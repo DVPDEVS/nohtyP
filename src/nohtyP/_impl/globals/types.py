@@ -1,101 +1,17 @@
 from __future__ import annotations
 from nohtyP._impl.globals.decorators import api_level
-from typing import Union, Any
+from typing import Any
 from nohtyP._impl.globals.spdx import SPDX_License_Identifers
+from nohtyP._impl.globals import error as NohtyPError
 
 __all__ = [
 	"SPDX_License_Identifers",
-	"NohtyPBaseSyntaxError",
-	"NohtyPInternalFailure",
-	"NohtyPTokenizerInternalFailure",
-	"NohtyPLexerInternalFailure",
-	"NohtyPParserInternalFailure",
-	"NohtyPTranspilerInternalFailure",
-	"NohtyPTokenizerSyntaxError",
-	"NohtyPLexerSyntaxError",
-	"NohtyPParserSyntaxError",
-	"AnyNohtyPSyntaxError",
+	"NohtyPError",
 	"entry_types",
 	"langs",
 	"classes",
 	"AST",
 ]
-
-#! NohtyP errors
-class NohtyPBaseSyntaxError(RuntimeError):
-	"""
-	Base SyntaxError class for NohtyP-related errors.
-	"""
-	def __init__(self, message: str, cause: str|tuple[str,int] = "Unknown") -> None:
-		super().__init__(message, cause)
-
-class NohtyPInternalFailure(SystemError):
-	"""
-	Base SystemError class for NohtyP internal failures.  \n
-	Please report any occurrence to the developer along with the traceback.
-	"""
-	def __init__(self, *args):
-		super().__init__(*args)
-
-class NohtyPTokenizerInternalFailure(NohtyPInternalFailure):
-	"""
-	Internal Tokenizer failure.  \n
-	Please report any occurrence to the developer along with the traceback.
-	"""
-	def __init__(self, *args):
-		super().__init__(*args)
-
-class NohtyPLexerInternalFailure(NohtyPInternalFailure):
-	"""
-	Internal Lexer failure.  \n
-	Please report any occurrence to the developer along with the traceback.
-	"""
-	def __init__(self, *args):
-		super().__init__(*args)
-
-class NohtyPParserInternalFailure(NohtyPInternalFailure):
-	"""
-	Internal Parser failure.  \n
-	Please report any occurrence to the developer along with the traceback.
-	"""
-	def __init__(self, *args):
-		super().__init__(*args)
-
-class NohtyPTranspilerInternalFailure(NohtyPInternalFailure):
-	"""
-	Internal Transpiler failure.  \n
-	Please report any occurrence to the developer along with the traceback.
-	"""
-	def __init__(self, *args):
-		super().__init__(*args)
-
-class NohtyPTokenizerSyntaxError(NohtyPBaseSyntaxError):
-	"""
-	Tokenizer error:  \n
-	Failure to tokenize the input.  \n
-	By definition, represents the input not being a recognizable token.
-	"""
-	def __init__(self, message: str, cause: str|tuple[str,int] = "Unknown") -> None:
-		super().__init__(message, cause)
-
-class NohtyPLexerSyntaxError(NohtyPBaseSyntaxError):
-	"""
-	Lexer error:  \n
-	Failure to lexically validate or parse the input.
-	"""
-	def __init__(self, message, cause: str|tuple[str,int] = "Unknown") -> None:
-		super().__init__(message, cause)
-
-class NohtyPParserSyntaxError(NohtyPBaseSyntaxError):
-	"""
-	Parser error:  \n
-	Failure to syntactically validate or semantically parse the input.
-	"""
-	def __init__(self, message: str, cause: str|tuple[str,int] = "Unknown") -> None:
-		super().__init__(message, cause)
-
-#* syntax error union
-AnyNohtyPSyntaxError = Union[NohtyPBaseSyntaxError, NohtyPTokenizerSyntaxError, NohtyPLexerSyntaxError, NohtyPParserSyntaxError]
 
 #* AST support - entry classification
 @api_level(1)
@@ -256,7 +172,7 @@ class AST:
 		"""Position in text as parsed by Tokenizer"""
 		node.raw_value: str = raw_value
 		"""Raw text value as parsed by Tokenizer"""
-		node.issues: list[str|AnyNohtyPSyntaxError] = []
+		node.issues: list[str|NohtyPError.AnyNohtyPSyntaxError] = []
 		"""Any known problems having occurred during any stage of parsing"""
 		node.language: langs = language
 		"""Lexer parsed definition origin of the node's raw value (nohtyP, Python, both/neither (Generic))"""
@@ -286,7 +202,7 @@ class AST:
 	def __iter__(node): yield from node.subentries # 'Series' type actions
 	def __len__(node) -> int: return len(node.subentries) # 'Series' type actions
 	def __getitem__(node, index: int) -> AST: return node.subentries[index] # 'Series' type actions
-	def collect_issues(node) -> dict[int,tuple[str|AnyNohtyPSyntaxError, ...]]:
+	def collect_issues(node) -> dict[int,tuple[str|NohtyPError.AnyNohtyPSyntaxError, ...]]:
 		"""\
 		Collect a read-only recursive dict of issues by tree index  \n
 		`-1` is current node, 0 onwards are children.  \n
@@ -313,7 +229,7 @@ class AST:
 		return len(node.issues) + sum(
 			(entry.collect_issue_count() for entry in node.subentries)
 			)
-	def collect_issues_by_position(node) -> dict[int, tuple[str|AnyNohtyPSyntaxError, ...]]:
+	def collect_issues_by_position(node) -> dict[int, tuple[str|NohtyPError.AnyNohtyPSyntaxError, ...]]:
 		"""\
 		Recursively collect issues in a 1D dict, associated with position  \n
 		```python
@@ -363,8 +279,8 @@ class AST:
 	# in
 	def __iadd__(node, entry: AST): node.subentries.append(entry); return node
 	def add_subentry(node, entry: AST): node.subentries.append(entry)
-	def __iand__(node, issue:str|AnyNohtyPSyntaxError): node.issues.append(issue); return node
-	def add_issue(node, issue:str|AnyNohtyPSyntaxError): node.issues.append(issue)
+	def __iand__(node, issue:str|NohtyPError.AnyNohtyPSyntaxError): node.issues.append(issue); return node
+	def add_issue(node, issue:str|NohtyPError.AnyNohtyPSyntaxError): node.issues.append(issue)
 
 #! optional additions pulled from other types
 

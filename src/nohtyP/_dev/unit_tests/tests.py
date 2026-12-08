@@ -4,7 +4,7 @@ from sys import argv
 from nohtyP._impl.globals.decorators import *
 from nohtyP._impl.globals.types import *
 from nohtyP._impl.lexer.tokenizer import *
-from nohtyP._impl.lexer.identifier import Identify
+# from nohtyP._impl.lexer.identifier import Identify
 
 __all__ = [
 	"unittest",
@@ -525,21 +525,48 @@ class Tokenizer(unittest.TestCase):
 
 @test
 class Display_Types(unittest.TestCase):
-	class lex:
-		lt_name = "test_type"
-		lo_value = ("TESTING_TESTING", 0) # would be pulled from a tokenseries, so we emulate that
-		lt = LexType(lt_name, lexer_langs.NOHTYP)
-		lo = LexObject(lo_value, lt)
-		ls = LexObjectSeries()
-		ls.append(lo)
-	def display_lex(self):
+	class ast_d:
+		#? tokens
+		t_pos1 = 0; t_pos2 = 0; t_pos3 = 0
+		t_value = "TESTING_TESTING"
+		t_type = entry_types.Token
+		t_subentry = t_node = AST(t_pos1, t_value, t_type)
+		t_node = AST(t_pos1, t_value, t_type)
+		t_node.add_subentry(t_subentry)
+		t_node.add_subentry(t_subentry)
+		t_node.add_issue(NohtyPError.NohtyPTokenizerSyntaxError())
+		#? lexical
+		l_pos1 = 0; l_pos2 = 0; l_pos3 = 0
+		l_value = "@"
+		l_type = entry_types.Lexical
+		l_class = classes.Lexer_Known.nohtyP_specific.SYMBOL_AT
+		l_lang = langs.NOHTYP
+		l_subentry = l_node = AST(t_pos1, t_value, l_type, language=l_lang, classification=l_class)
+		l_node = AST(t_pos1, t_value, l_type, language=l_lang, classification=l_class)
+		l_node.add_subentry(l_subentry)
+		l_node.add_subentry(l_subentry)
+		l_node.add_issue(NohtyPError.NohtyPLexerSyntaxError())
+		#? parsed
+		p_pos1 = 0; p_pos2 = 0; p_pos3 = 0
+		p_value = "[1:2]"
+		p_type = entry_types.ASTForm
+		p_class = classes.AST_Known.SLICE
+		p_lang = langs.PYTHON
+		p_subentry = p_node = AST(t_pos1, t_value, l_type, language=p_lang, classification=l_class)
+		p_node = AST(t_pos1, t_value, l_type, language=p_lang, classification=l_class)
+		p_node.add_subentry(p_subentry)
+		p_node.add_subentry(p_subentry)
+		p_node.add_issue(NohtyPError.NohtyPParserSyntaxError())
+	class expectations:
+		... # TODO: add check values
+	def display_ast(self):
 		if modes.showmode or not modes.quietmode:
-			print(self.lex.lt)
-			print(self.lex.lo)
-			print(self.lex.ls)
-			print(self.lex.lt.__repr__())
-			print(self.lex.lo.__repr__())
-			print(self.lex.ls.__repr__())
+			print(self.ast_d.t_node)
+			print(self.ast_d.l_node)
+			print(self.ast_d.p_node)
+			print(self.ast_d.t_node.__repr__())
+			print(self.ast_d.l_node.__repr__())
+			print(self.ast_d.p_node.__repr__())
 		self.assertTrue(self.lex.ls != None)
 
 @test

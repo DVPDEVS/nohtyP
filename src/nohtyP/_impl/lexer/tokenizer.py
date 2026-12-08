@@ -551,7 +551,7 @@ class funcs:
 				continue
 			# fallback (improve later)
 			entry = AST(i, f"¤( ´{char}´ )¤", entry_types.Token) # also new formatting for unknown tokens (4 chars each side, slice out with [4:-4])
-			entry.add_issue(NohtyPTokenizerSyntaxError())
+			entry.add_issue(NohtyPError.NohtyPTokenizerSyntaxError())
 			result.add_subentry(entry)
 		return result
 	def tokenize_file(file_path :str|Path) -> AST:
@@ -569,9 +569,9 @@ def tokenize_str(text :str) -> AST:
 	try:
 		return funcs.tokenize_str(text)
 	except Exception as e:
-		raise NohtyPTokenizerInternalFailure(*e.args)
+		raise NohtyPError.NohtyPTokenizerInternalFailure(*e.args)
 def tokenize_file(file_path :str|Path) -> AST:
 	try:
 		return funcs.tokenize_file(file_path)
 	except Exception as e:
-		raise NohtyPTokenizerInternalFailure(*e.args)
+		raise NohtyPError.NohtyPTokenizerInternalFailure(*e.args)
