@@ -3,75 +3,38 @@ from nohtyP._impl.globals.decorators import *
 from nohtyP._impl.globals.types import *
 from nohtyP._impl.lexer.tt import TT
 import re
-# Identify objects and write into LexObject(Series)
+# Identify objects
 
 @regex
 @api_level(0)
 class Identify:
 	"""Identify lexical objects"""
-	def identify_single(element :tuple[str,int]) -> LexObject:
+	def identify_single(element :tuple[str,int]) -> AST:
 		"""Try to identify a single lexical object in a `str` container"""
 		try:
 			elem_string :str = element[0]
 			for object, regex_string in TT.ELEM.items():
 				if re.match(regex_string, elem_string):
-					if object == TT.ELEM[LexTypeList.TOKENIZER_FAIL][1]: #? Comparing the `LexType` object
-						ret = LexObject(element, object)
-						ret & NohtyPTokenizerSyntaxError("Unknown object", element)
+					if object == TT.ELEM[classes.Lexer_Known.Generic.TOKENIZER_FAIL][1]: #? Comparing the `LexType` object
+						ret = AST(element, object)
+						#* should check if it matches anyways
+						# ret & NohtyPTokenizerSyntaxError("Unknown object", element)
 						return ret
-					if object == TT.ELEM[LexTypeList.UNKNOWN][1]: #? Comparing the `LexType` object
-						ret = LexObject(element, object)
-						ret & NohtyPLexerSyntaxError("Unknown object", element)
+					if object == TT.ELEM[classes.Lexer_Known.Generic.UNKNOWN][1]: #? Comparing the `LexType` object
+						ret = AST(element, object)
+						ret.add_issue(NohtyPError.NohtyPLexerSyntaxError("Unknown object"))
 						return ret
-					return LexObject(element, object)
+					return AST(element, object)
 			# shouldnt be possible to reach this branch. might raise an internal error here bc it just should not happen
-			raise NohtyPInternalFailure(f"Failed to match object type of element {element.__repr__()}")
+			ret = AST(ele)
+			NohtyPError.NohtyPLexerInternalFailure(f"Failed to identify element.")
 		except Exception as e:
 			raise NohtyPLexerInternalFailure from e
-	def identify_series(elements :TokenSeries) -> LexObjectSeries:
+	def identify_series(elements :TokenSeries) -> ASTSeries:
 		try:
-			result = LexObjectSeries()
+			result = ASTSeries()
 			for i in elements:
 				result.append(Identify.identify_single(i))
 			return result
-		except Exception as e:
-			raise NohtyPLexerInternalFailure from e
-	def has_error_lo(element: LexObject) -> tuple[str|AnyNohtyPSyntaxError|None,bool]:
-		"""
-		Check if a `LexObject` has any errors  \n
-		Return:
-		```python
-		tuple(
-			errorlist :str|AnyNohtyPSyntaxError|None,
-			has_error :bool
-		)
-		```"""
-		try:
-			err_list = element |0
-			if len(err_list) != 0:
-				return (err_list, True)
-			else: return (err_list, False)
-		except Exception as e:
-			raise NohtyPLexerInternalFailure from e
-	def has_error_los(element: LexObjectSeries) -> tuple[tuple[str|AnyNohtyPSyntaxError|None],bool,int]:
-		"""
-		Check if a `LexObjectSeries` has any errors  \n
-		Return:  
-		```python
-		tuple(
-			errorlist :tuple[str|AnyNohtyPSyntaxError|None],
-			has_error :bool,
-			error_count :int
-		)
-		```"""
-		try:
-			res:tuple[str|AnyNohtyPSyntaxError|None] = ()
-			err:int = 0
-			for elem in element:
-				iss = elem |0
-				if len(iss) != 0:
-					res += tuple([iss])
-					err += 1
-			return (res,False if err == 0 else True, err)
 		except Exception as e:
 			raise NohtyPLexerInternalFailure from e

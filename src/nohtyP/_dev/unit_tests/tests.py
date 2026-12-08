@@ -4,7 +4,7 @@ from sys import argv
 from nohtyP._impl.globals.decorators import *
 from nohtyP._impl.globals.types import *
 from nohtyP._impl.lexer.tokenizer import *
-# from nohtyP._impl.lexer.identifier import Identify
+from nohtyP._impl.lexer.identifier import Identify
 
 __all__ = [
 	"Tokenizer",
