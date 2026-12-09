@@ -254,7 +254,7 @@ class AST:
 		meta_field: bool = True,
 		) -> list[list[int|str|dict[str, Any]]]:
 		"""\
-        Recursively collect the tree as a flat, depth-first list of entries  \n
+        Recursively collect the tree as a flat, depth-first list of entries, rooted on this node  \n
         Each entry is a list of the enabled fields, in this order:  \n
         position, raw value, meta dict (language, type, classification)  \n
         ```python
