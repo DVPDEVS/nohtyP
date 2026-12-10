@@ -86,7 +86,6 @@ class classes:
 			ASYNC     = "ASYNC"
 			COMMENT   = "COMMENT"
 		class Generic:
-			TOKENIZER_FAIL = "TOKENIZER_FAIL" #? ¤__NOHTYP_NOT_TOKENIZABLE__¤()
 			STAR           = "STAR"           #? *
 			UNKNOWN        = "UNKNOWN"
 	class AST_Known: # abstract - structures/generic types most of all
@@ -277,10 +276,10 @@ class AST:
 		walk(node)
 		return collected
 	# in
-	def __iadd__(node, entry: AST): node.subentries.append(entry); return node
-	def add_subentry(node, entry: AST): node.subentries.append(entry)
-	def __iand__(node, issue:str|NohtyPError.AnyNohtyPSyntaxError): node.issues.append(issue); return node
-	def add_issue(node, issue:str|NohtyPError.AnyNohtyPSyntaxError): node.issues.append(issue)
+	def __iadd__(node, entry: AST) -> AST: node.subentries.append(entry); return node
+	def add_subentry(node, entry: AST) -> AST: node.subentries.append(entry); return node
+	def __iand__(node, issue:str|NohtyPError.AnyNohtyPSyntaxError) -> AST: node.issues.append(issue); return node
+	def add_issue(node, issue:str|NohtyPError.AnyNohtyPSyntaxError) -> AST: node.issues.append(issue); return node
 
 #! optional additions pulled from other types
 

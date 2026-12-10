@@ -58,7 +58,6 @@ class TT: # class so deco works
 		# --- misc ---
 		classes.Lexer_Known.Python_native.COMMENT : r"#.*", # Comment -> # comment text #! only really relevant in parser/lexical validation
 		}, langs.GENERIC: { #! Generic elements
-		classes.Lexer_Known.Generic.TOKENIZER_FAIL : r"¤( ´.+´ )¤", #? ¤( ´´ )¤
 		classes.Lexer_Known.Generic.STAR           : r"\*",                          #? *
 		classes.Lexer_Known.Generic.UNKNOWN        : r".*", 
 		}
