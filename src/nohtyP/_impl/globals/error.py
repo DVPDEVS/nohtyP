@@ -13,40 +13,40 @@ class NohtyPInternalFailure(SystemError):
 	Base SystemError class for NohtyP internal failures.  \n
 	Please report any occurrence to the developer along with the traceback.
 	"""
-	def __init__(self, *args):
-		super().__init__(*args)
+	def __init__(self, *args) -> None:
+		super().__init__(*args).add_note("Please contact the developer(s) and provide a traceback.")
 
 class NohtyPTokenizerInternalFailure(NohtyPInternalFailure):
 	"""
 	Internal Tokenizer failure.  \n
 	Please report any occurrence to the developer along with the traceback.
 	"""
-	def __init__(self, *args):
-		super().__init__(*args)
+	def __init__(self, *args) -> None:
+		super().__init__(*args).add_note("Please contact the developer(s) and provide a traceback.")
 
 class NohtyPLexerInternalFailure(NohtyPInternalFailure):
 	"""
 	Internal Lexer failure.  \n
 	Please report any occurrence to the developer along with the traceback.
 	"""
-	def __init__(self, *args):
-		super().__init__(*args)
+	def __init__(self, *args) -> None:
+		super().__init__(*args).add_note("Please contact the developer(s) and provide a traceback.")
 
 class NohtyPParserInternalFailure(NohtyPInternalFailure):
 	"""
 	Internal Parser failure.  \n
 	Please report any occurrence to the developer along with the traceback.
 	"""
-	def __init__(self, *args):
-		super().__init__(*args)
+	def __init__(self, *args) -> None:
+		super().__init__(*args).add_note("Please contact the developer(s) and provide a traceback.")
 
 class NohtyPTranspilerInternalFailure(NohtyPInternalFailure):
 	"""
 	Internal Transpiler failure.  \n
 	Please report any occurrence to the developer along with the traceback.
 	"""
-	def __init__(self, *args):
-		super().__init__(*args)
+	def __init__(self, *args) -> None:
+		super().__init__(*args).add_note("Please contact the developer(s) and provide a traceback.")
 
 class NohtyPTokenizerSyntaxError(NohtyPBaseSyntaxError):
 	"""

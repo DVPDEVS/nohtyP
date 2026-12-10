@@ -32,11 +32,9 @@ class Identify:
 				if node.classification == classes.Lexer_Known.Generic.UNKNOWN: # friendly reminder that unknown should match '.*'
 					node.add_issue(NohtyPError.NohtyPLexerSyntaxError("Unknown object")) #* Add an issue before returning
 		except Exception as e:
-			raise NohtyPError.NohtyPLexerInternalFailure(f"Internal Lexer failure occurred:\n{e}").add_note(
-				"No lexical validation match. Contact the Developers.") from e
+			raise NohtyPError.NohtyPLexerInternalFailure(f"Internal Lexer failure occurred:\n{e}") from e
 		# shouldnt be possible to reach this point.
-		raise NohtyPError.NohtyPLexerInternalFailure(f"Failed to identify element :\n{repr(node)}").add_note(
-			"Unreachable branch, please contact the Developers.")
+		raise NohtyPError.NohtyPLexerInternalFailure(f"[!NoReach]\nFailed to identify element:\n{repr(node)}") # considering using tags for nominally impossible errors
 	def identify_series(elements :TokenSeries) -> ASTSeries:
 		try:
 			result = ASTSeries()
