@@ -22,7 +22,7 @@ class funcs:
 			#* reset token each loop
 			token = ""
 			if skips > 0:
-				skips -= 1
+				skips -= 1 # iirc this is a magic number and it is necessary.
 				continue
 			char = text[i]
 			if lex_helpers.is_whitespace(char):
@@ -150,7 +150,7 @@ class funcs:
 									continue
 							else: counter -= 1
 							break
-						skips += counter - 1
+						skips += counter - 1 # also a magic number iirc
 					result.add_subentry(AST(i, token, entry_types.Token))
 					continue
 				else:
@@ -176,7 +176,7 @@ class funcs:
 							char = text[next_val]
 							if re.match(r"[a-zA-Z_]", char):
 								token += char
-								counter = 2
+								counter = 2 # theres a lot of these consts which were added during tweaking. they are in fact needed but i dont rember why
 								while True:
 									counter += 1
 									next_val = i+counter
@@ -202,7 +202,7 @@ class funcs:
 								elif re.match(r"\w", char):
 									token += char
 									continue
-								else: counter -= 1
+								else: counter -= 1 # nother one
 							break
 						result.add_subentry(AST(i, token, entry_types.Token))
 						skips += counter
@@ -285,15 +285,21 @@ class funcs:
 											token += char
 											counter += 1
 									else: break
-								#! break out even with an unclosed string. warn in validation instead, prioritize avoiding errors
+								#! break out even with an unclosed string. add an error
 								skips += counter+len(stringtype)+5 # string length + string decl
-								result.add_subentry(AST(i, token, entry_types.Token))
+								result.add_subentry(
+									AST(i, token, entry_types.Token).add_issue(
+										NohtyPError.NohtyPTokenizerSyntaxError("Unclosed string")))
 								continue
 							# invalid quote or empty single quoted string
-							result.add_subentry(AST(i, stringtype + quote, entry_types.Token))
+							result.add_subentry(
+								AST(i, stringtype + quote, entry_types.Token).add_issue(
+									NohtyPError.NohtyPTokenizerSyntaxError("Invalid quote")))
 							skips += 1
 						else: # invalid string type, assume it to be a bareword instead
-							result.add_subentry(AST(i, stringtype, entry_types.Token))
+							result.add_subentry(
+								AST(i, stringtype, entry_types.Token).add_issue(
+									NohtyPError.NohtyPTokenizerSyntaxError("Unrecognized string type")))
 							skips += len(stringtype)-1
 							continue
 					else:
@@ -340,7 +346,7 @@ class funcs:
 				skips += counter+1
 				continue
 			elif char in "'\"": #* strings
-				next_val = min(i+4, txtlen-1)
+				next_val = min(i+4, txtlen-1) # this i believe was also reached through tweaking.
 				if next_val < txtlen:
 					token:str = text[i:next_val] # text[i] to i+4 (3 chars)
 					# new approach to getting the quote here
@@ -542,9 +548,9 @@ class funcs:
 									token += char
 									continue
 								else:
-									skips -= 1
+									skips -= 1 # revert one step, also found out through tweaking
 							break
-					skips += counter-1-non_decimal
+					skips += counter-1-non_decimal # moar magic number
 					result.add_subentry(AST(i, token, entry_types.Token))
 				else:
 					result.add_subentry(AST(i, char, entry_types.Token))
