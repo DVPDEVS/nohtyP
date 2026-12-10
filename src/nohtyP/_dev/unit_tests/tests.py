@@ -376,30 +376,29 @@ class Tokenizer(unittest.TestCase):
 			[[0, ''], [0, '0xFF'], [5, '0b1010'], [12, '0o755']],
 			[[0, ''], [0, '3.14159e-10']],
 			[[0, ''], [0, 'NaN'], [4, 'INF'], [8, '-'], [9, 'INF']],
-			# TODO: update expectations for tokenizer failures
-			[[0, ''], [0, '¤( ´🙂´ )¤'], [1, '¤( ´😂´ )¤'], [2, '¤( ´🔥´ )¤'], [3, '¤( ´💯´ )¤']],
-            [[0, ''], [0, '¤( ´🏳´ )¤'], [1, '¤( ´️´ )¤'], [2, '¤( ´\u200d´ )¤'], [3, '¤( ´⚧´ )¤'], [4, '¤( ´️´ )¤'], [5, '¤( ´🏳´ )¤'], [6, '¤( ´️´ )¤'], [7, '¤( ´\u200d´ )¤'], [8, '¤( ´🌈´ )¤'], [9, '¤( ´🇳´ )¤'], [10, '¤( ´🇴´ )¤']],
+			[[0, ''], [0, '🙂'], [1, '😂'], [2, '🔥'], [3, '💯']],
+            [[0, ''], [0, '🏳'], [1, '\ufe0f'], [2, '\u200d'], [3, '⚧'], [4, '\ufe0f'], [5, '🏳'], [6, '\ufe0f'], [7, '\u200d'], [8, '🌈'], [9, '🇳'], [10, '🇴']],
             #? actually correct for the unicode grapheme cluster. see below:
             #* | Code point | Unicode name                               |
             #* | ---------- | ------------------------------------------ |
             #* | 🏳         | U+1F3F3 WAVING FLAG                        |
-            #* | ️          | U+FE0F VARIATION SELECTOR-16               |
+            #* | \\ufe0f    | U+FE0F VARIATION SELECTOR-16               |
             #* | \\u200d    | U+200D ZERO WIDTH JOINER                   |
             #* | ⚧          | U+26A7 TRANSGENDER SYMBOL                  |
-            #* | ️          | U+FE0F VARIATION SELECTOR-16               |
+            #* | \\ufe0f    | U+FE0F VARIATION SELECTOR-16               |
             #* | 🏳         | U+1F3F3 WAVING FLAG                        |
-            #* | ️          | U+FE0F VARIATION SELECTOR-16               |
+            #* | \\ufe0f    | U+FE0F VARIATION SELECTOR-16               |
             #* | \\u200d    | U+200D ZERO WIDTH JOINER                   |
             #* | 🌈         | U+1F308 RAINBOW                            |
             #* | 🇳         | U+1F1F3 REGIONAL INDICATOR SYMBOL LETTER N |
             #* | 🇴         | U+1F1F4 REGIONAL INDICATOR SYMBOL LETTER O |
-            [[0, ''], [0, '¤( ´汉´ )¤'], [1, '¤( ´字´ )¤'], [2, '¤( ´か´ )¤'], [3, '¤( ´な´ )¤'], [4, '¤( ´カ´ )¤'], [5, '¤( ´ナ´ )¤'], [6, '¤( ´한´ )¤'], [7, '¤( ´글´ )¤']],
-            [[0, ''], [0, 'e'], [1, '¤( ´́´ )¤'], [3, '¤( ´é´ )¤'], [5, '¤( ´ê´ )¤'], [7, '¤( ´ë´ )¤']],
-            [[0, ''], [0, 'a'], [1, '¤( ´\u200b´ )¤'], [2, 'b']],
+            [[0, ''], [0, '汉'], [1, '字'], [2, 'か'], [3, 'な'], [4, 'カ'], [5, 'ナ'], [6, '한'], [7, '글']],
+            [[0, ''], [0, 'e'], [1, '́'], [3, 'é'], [5, 'ê'], [7, 'ë']],
+            [[0, ''], [0, 'a'], [1, '\u200b'], [2, 'b']],
             [[0, ''], [0, 'a'], [2, 'b']],
-            [[0, ''], [0, 'word'], [4, '¤( ´\u2060´ )¤'], [5, 'word']],
-            [[0, ''], [0, '¤( ´\u202e´ )¤'], [1, 'abc']],
-            [[0, ''], [0, '¤( ´\ufeff´ )¤'], [1, 'bom']],
+            [[0, ''], [0, 'word'], [4, '\u2060'], [5, 'word']],
+            [[0, ''], [0, '\u202e'], [1, 'abc']],
+            [[0, ''], [0, '\ufeff'], [1, 'bom']],
 			[[0, ''], [0, '<<'], [3, '>>'], [6, '=='], [9, '!='], [12, '<='], [15, '>='], [18, '&'], [19, '&'], [21, '|'], [22, '|'], [24, ':'], [25, ':'], [27, '->'], [30, '='], [31, '>']],
 			[[0, ''], [0, '-'], [1, '-'], [2, '-'], [3, '___'], [6, '+'], [7, '+'], [8, '+'], [9, '**'], [11, '*']],
 			[[0, ''], [0, '123'], [3, 'abc'], [7, 'abc123']],
@@ -578,6 +577,7 @@ class Lexer(unittest.TestCase):
 		token_data: list[TokenSeries] = [tokenize_str(s) for s in Tokenizer.stress_test.strings]
 		token_data_los: list[LexObjectSeries] = [] # given data below bc it depends on token_data
 		expected_los_data: list[list[list[str]]] = [
+			# TODO: fix expectations
 			[
 				["NOHTYP", "BAREWORD", 'a'],
 				["PYTHON", "OP", '+'],
@@ -703,53 +703,53 @@ class Lexer(unittest.TestCase):
 				["PYTHON", "OP", '-'],
 				["NOHTYP", "BAREWORD", 'INF'],
 			],[
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(🙂)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(😂)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(🔥)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(💯)'],
+				["GENERIC", "TOKENIZER_FAIL", '🙂'],
+				["GENERIC", "TOKENIZER_FAIL", '😂'],
+				["GENERIC", "TOKENIZER_FAIL", '🔥'],
+				["GENERIC", "TOKENIZER_FAIL", '💯'],
 			],[
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(🏳)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(️)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(‍)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(⚧)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(️)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(🏳)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(️)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(‍)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(🌈)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(🇳)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(🇴)'],
+				["GENERIC", "TOKENIZER_FAIL", '🏳'],
+				["GENERIC", "TOKENIZER_FAIL", '\ufe0f'],
+				["GENERIC", "TOKENIZER_FAIL", '\u200d'],
+				["GENERIC", "TOKENIZER_FAIL", '⚧'],
+				["GENERIC", "TOKENIZER_FAIL", '\ufe0f'],
+				["GENERIC", "TOKENIZER_FAIL", '🏳'],
+				["GENERIC", "TOKENIZER_FAIL", '\ufe0f'],
+				["GENERIC", "TOKENIZER_FAIL", '\u200d'],
+				["GENERIC", "TOKENIZER_FAIL", '🌈'],
+				["GENERIC", "TOKENIZER_FAIL", '🇳'],
+				["GENERIC", "TOKENIZER_FAIL", '🇴'],
 			],[
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(汉)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(字)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(か)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(な)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(カ)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(ナ)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(한)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(글)'],
+				["GENERIC", "TOKENIZER_FAIL", '汉'],
+				["GENERIC", "TOKENIZER_FAIL", '字'],
+				["GENERIC", "TOKENIZER_FAIL", 'か'],
+				["GENERIC", "TOKENIZER_FAIL", 'な'],
+				["GENERIC", "TOKENIZER_FAIL", 'カ'],
+				["GENERIC", "TOKENIZER_FAIL", 'ナ'],
+				["GENERIC", "TOKENIZER_FAIL", '한'],
+				["GENERIC", "TOKENIZER_FAIL", '글'],
 			],[
 				["NOHTYP", "BAREWORD", 'e'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(́)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(é)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(ê)'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(ë)'],
+				["GENERIC", "TOKENIZER_FAIL", '́'],
+				["GENERIC", "TOKENIZER_FAIL", 'é'],
+				["GENERIC", "TOKENIZER_FAIL", 'ê'],
+				["GENERIC", "TOKENIZER_FAIL", 'ë'],
 			],[
 				["NOHTYP", "BAREWORD", 'a'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(​)'],
+				["GENERIC", "TOKENIZER_FAIL", '\u200b'],
 				["NOHTYP", "BAREWORD", 'b'],
 			],[
 				["NOHTYP", "BAREWORD", 'a'],
 				["NOHTYP", "BAREWORD", 'b'],
 			],[
 				["NOHTYP", "BAREWORD", 'word'],
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(⁠)'],
+				["GENERIC", "TOKENIZER_FAIL", '\u2060'],
 				["NOHTYP", "BAREWORD", 'word'],
 			],[
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(‮)'],
+				["GENERIC", "TOKENIZER_FAIL", '\u202e'],
 				["NOHTYP", "BAREWORD", 'abc'],
 			],[
-				["GENERIC", "TOKENIZER_FAIL", '¤__NOHTYP_NOT_TOKENIZABLE__¤(\ufeff)'],
+				["GENERIC", "TOKENIZER_FAIL", '\ufeff'],
 				["NOHTYP", "BAREWORD", 'bom'],
 			],[
 				["PYTHON", "OP", '<<'],
