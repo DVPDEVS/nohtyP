@@ -1,6 +1,7 @@
 # Run the type tests
 from .tests import *
 from sys import argv
+import unittest
 
 test_set = [
 	"Display_Types.display_lex",

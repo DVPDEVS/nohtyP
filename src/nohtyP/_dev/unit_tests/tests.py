@@ -8,7 +8,7 @@ from nohtyP._impl.lexer.identifier import Identify
 
 __all__ = [
 	"Tokenizer",
-	"Display_Types",
+	"Conversion_Funcs",
 	"Lexer",
 	"modes",
 ]
@@ -526,36 +526,31 @@ class Tokenizer(unittest.TestCase):
 			print(self.realistic.result)
 
 @test
-class Display_Types(unittest.TestCase):
+class Conversion_Funcs(unittest.TestCase):
 	class ast_d:
+		pos = 0
 		#? tokens
-		t_pos1 = 0; t_pos2 = 0; t_pos3 = 0
 		t_value = "TESTING_TESTING"
 		t_type = entry_types.Token
-		t_subentry = t_node = AST(t_pos1, t_value, t_type)
-		t_node = AST(t_pos1, t_value, t_type)
+		t_subentry = t_node = AST(pos, t_value, t_type)
 		t_node.add_subentry(t_subentry)
 		t_node.add_subentry(t_subentry)
 		t_node.add_issue(NohtyPError.NohtyPTokenizerSyntaxError())
 		#? lexical
-		l_pos1 = 0; l_pos2 = 0; l_pos3 = 0
 		l_value = "@"
 		l_type = entry_types.Lexical
 		l_class = classes.Lexer_Known.nohtyP_specific.SYMBOL_AT
 		l_lang = langs.NOHTYP
-		l_subentry = l_node = AST(t_pos1, t_value, l_type, language=l_lang, classification=l_class)
-		l_node = AST(t_pos1, t_value, l_type, language=l_lang, classification=l_class)
+		l_subentry = l_node = AST(pos, t_value, l_type, language=l_lang, classification=l_class)
 		l_node.add_subentry(l_subentry)
 		l_node.add_subentry(l_subentry)
 		l_node.add_issue(NohtyPError.NohtyPLexerSyntaxError())
 		#? parsed
-		p_pos1 = 0; p_pos2 = 0; p_pos3 = 0
 		p_value = "[1:2]"
 		p_type = entry_types.ASTForm
 		p_class = classes.AST_Known.SLICE
 		p_lang = langs.PYTHON
-		p_subentry = p_node = AST(t_pos1, t_value, l_type, language=p_lang, classification=l_class)
-		p_node = AST(t_pos1, t_value, l_type, language=p_lang, classification=l_class)
+		p_subentry = p_node = AST(pos, t_value, l_type, language=p_lang, classification=l_class)
 		p_node.add_subentry(p_subentry)
 		p_node.add_subentry(p_subentry)
 		p_node.add_issue(NohtyPError.NohtyPParserSyntaxError())

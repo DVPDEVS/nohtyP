@@ -35,11 +35,11 @@ class Identify:
 			raise NohtyPError.NohtyPLexerInternalFailure(f"Internal Lexer failure occurred:\n{e}") from e
 		# shouldnt be possible to reach this point.
 		raise NohtyPError.NohtyPLexerInternalFailure(f"[!NoReach]\nFailed to identify element:\n{repr(node)}") # considering using tags for nominally impossible errors
-	def identify_series(elements :TokenSeries) -> ASTSeries:
+	def identify_series(elements :AST) -> AST:
 		try:
-			result = ASTSeries()
+			result = AST()
 			for i in elements:
 				result.append(Identify.identify_single(i))
 			return result
 		except Exception as e:
-			raise NohtyPLexerInternalFailure from e
+			raise NohtyPError.NohtyPLexerInternalFailure from e
