@@ -830,9 +830,8 @@ class Lexer(unittest.TestCase):
 			if modes.showmode:
 				print(f"\n{temp_result}")
 			self.assertListEqual(self.input_data.expected_data[index], temp_result.collect_entries())
-			#* this string format bumps required version to CPython 3.12 (PEP 701)
-			self.assertFalse(temp_result.collect_issue_count(), f"Issue count not equal to 0!:{\
-					'\n' + temp_result.collect_issues() if modes.verbmode else ''}") # assert issue count equal to 0
+			self.assertFalse(temp_result.collect_issue_count(), # assert issue count equal to 0
+				f"Issue count not equal to 0!:{'\n' + temp_result.collect_issues() if modes.verbmode else ''}")
 	def position_preservation(self):
 		# test if positions are preserved when converting from tokenseries to lexobjectseries
 		for index in range(len(self.input_data.starting_data)):
