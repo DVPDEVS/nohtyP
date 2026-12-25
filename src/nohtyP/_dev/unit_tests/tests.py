@@ -18,9 +18,9 @@ class modes:
 	quietmode: bool = False
 	showmode: bool = False
 
-#! addition of expected postions was done using perplexity (https://www.perplexity.ai) due to the significant amount of data
-#! i will be looking through and checking as well as verifying using the tokenizer itself.
-#! still, no generative ai has been used for the code in this repo
+# addition of expected positions was done using perplexity (https://www.perplexity.ai) due to the significant amount of data
+# i will be looking through and checking as well as verifying using the tokenizer itself. (PASSED)
+# still, no generative ai has been used for the code in this repo
 
 @test
 class Tokenizer(unittest.TestCase):
@@ -569,9 +569,9 @@ class Conversion_Funcs(unittest.TestCase):
 @test
 class Lexer(unittest.TestCase):
 	class input_data:
-		token_data: list[TokenSeries] = [tokenize_str(s) for s in Tokenizer.stress_test.strings]
-		token_data_los: list[LexObjectSeries] = [] # given data below bc it depends on token_data
-		expected_los_data: list[list[list[str]]] = [
+		starting_data: list[AST] = [tokenize_str(s) for s in Tokenizer.stress_test.strings] #! depends on tokenizer passing tests!
+		result_data: list[AST] = [] # given data below bc it depends on token_data
+		expected_data: list[list[list[str]]] = [
 			# TODO: fix expectations
 			[
 				["NOHTYP", "BAREWORD", 'a'],
@@ -821,25 +821,23 @@ class Lexer(unittest.TestCase):
 				["GENERIC", "UNKNOWN", "f''''"],
 				]
 			]
-	#  define token_data_los
-	input_data.token_data_los = [ Identify.identify_series(series) for series in input_data.token_data ]
-	def identify(self):
-		# correct identification of strings
-		for index in range(len(self.input_data.token_data_los)):
-			res: LexObjectSeries = self.input_data.token_data_los[index]
-			res_ls: list[list[str, str, str]] = res.format_list(False)
+	#  define result_data
+	input_data.result_data = [ Identify.identify_series(series) for series in input_data.starting_data ]
+	def identification(self):
+		# check for correct identification
+		for index in range(len(self.input_data.result_data)):
+			temp_result: AST = self.input_data.result_data[index]
 			if modes.showmode:
-				if modes.verbmode: print("\n")
-				print(res)
-				(fails, failed, fcount) = Identify.has_error_los(res)
-				if failed:
-					print(f"Failure observed:\n\tCount: {fcount}\n\t{fails}")
-			self.assertListEqual(self.input_data.expected_los_data[index], res_ls)
+				print(f"\n{temp_result}")
+			self.assertListEqual(self.input_data.expected_data[index], temp_result.collect_entries())
+			#* this string format bumps required version to CPython 3.12 (PEP 701)
+			self.assertFalse(temp_result.collect_issue_count(), f"Issue count not equal to 0!:{\
+					'\n' + temp_result.collect_issues() if modes.verbmode else ''}") # assert issue count equal to 0
 	def position_preservation(self):
 		# test if positions are preserved when converting from tokenseries to lexobjectseries
-		for index in range(len(self.input_data.token_data)):
-			token_positions: list[int] = self.input_data.token_data[index]._positions_only()
-			los_positions: list[int] = [ lexobj.position() for lexobj in self.input_data.token_data_los[index] ]
+		for index in range(len(self.input_data.starting_data)):
+			token_positions: list[int] = self.input_data.starting_data[index]._positions_only()
+			los_positions: list[int] = [ lexobj.position() for lexobj in self.input_data.result_data[index] ]
 			self.assertListEqual(token_positions, los_positions)
 
 if __name__ == "__main__":
