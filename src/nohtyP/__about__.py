@@ -25,7 +25,6 @@ try:
     # reconstruct as X.X.X.{date}.{build_id}[{stage}0][.dev0]
     _dm = "dev" if BUILD_DATA._BUILD_DEVMODE == True else ""
     _dm += BUILD_DATA._BUILD_DATE
-    _s = BUILD_DATA._BUILD_STAGE[0] or '.'
     #* recombine and assign
     _partlist = [
         _parts[0],
@@ -34,8 +33,8 @@ try:
         BUILD_DATA._BUILD_DATE,
         BUILD_DATA._BUILD_ID,
     ]
-    if BUILD_DATA._BUILD_STAGE:
-        _partlist[-1] += _s + "0"
+    if len(BUILD_DATA._BUILD_STAGE) > 0:
+        _partlist[4] += BUILD_DATA._BUILD_STAGE[0] + "0"
     if BUILD_DATA._BUILD_DEVMODE:
         _partlist.append("dev0")
     __version__ = '.'.join(_partlist)
@@ -43,14 +42,15 @@ except Exception as e:
     print(e)  # useful while debugging
     #? mark with an epoch in case of error. i dont plan to change this scheme so it should be fine
     __version__ = "1!" + _v_base
+    raise e
 
 _split = __version__.split('.')
 
 class VERSIONS:
     # static singleton versions. follow X.X.X+stage
     #* tbu with versions embedded in the actual modules
-    BUILD_DATE           :str|None = f"{_split[0][6:]}.{_split[0][4:6]}.{_split[0][0:4]} (ddMMyyyy)"
-    PACKAGE_VERSION      :str|None = __version__[9:] if not __version__.startswith("1!") else __version__[2:]
+    BUILD_DATE           :str|None = f"{_split[3][6:]}.{_split[3][4:6]}.{_split[3][0:4]} (dd.MM.yyyy)"
+    PACKAGE_VERSION      :str|None = __version__ if not __version__.startswith("1!") else __version__[2:]
     BUILD_ID             :str      = BUILD_DATA._BUILD_ID
     SYNTAX_VERSION       :str|None = "0.0.1+beta"
     TOKENIZER_VERSION    :str|None = "0.0.1"
@@ -61,5 +61,5 @@ class VERSIONS:
     TRANSPILER_VERSION   :str|None = None
     API_INTERNAL_VERSION :str|None = None
     API_PUBLIC_VERSION   :str|None = None
-    BUILD_SCRIPT_VERSION :str|None = "0.0.1"
+    BUILD_SCRIPT_VERSION :str|None = "0.0.2"
 

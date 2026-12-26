@@ -6,3 +6,13 @@ lexical validation
 parser
 translator?
 transpiler
+
+
+build_hooks :: add .vscode/settings.json for test config?
+python_version.sh :: add smoke test calls
+build.sh :: add smoke test
+tests - Conversion_Funcs :: add check values
+ - Lexer :: fix expectations
+ tokenizer :: investigate if this causes issues and nmw add guards
+
+
