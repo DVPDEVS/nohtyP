@@ -87,6 +87,23 @@
             },
             "problemMatcher": [],
         },
+        {
+            "label": "Run version compatibility integration test",
+            "type": "shell",
+            "command": "./src/nohtyP/_dev/integration_tests/python_version.sh",
+            "args": ["${input:versiontest_args}"],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "COMPAT_VERSIONS": "${input:versiontest_env_CV}",
+                    "COMPAT_SKIP_MISSING": "${input:versiontest_env_CSM}",
+                    "COMPAT_TEST_SDIST": "${input:versiontest_env_CTS}",
+                }
+            },
+            "problemMatcher": [],
+            "linux": {},
+            "osx": {}
+        },
     ],
     "inputs": [
         {
@@ -95,6 +112,33 @@
         "description": "Optional unittest args",
         "options": ["v", "q", "s", "v s", ""],
         "default": ""
+        },
+        {
+            "id": "versiontest_env_CV", // COMPAT_VERSIONS
+            "type": "promptString",
+            "description": "Value for COMPAT_VERSIONS envvar",
+            "default": "3.10 3.12 3.13"
+        },
+        {
+            "id": "versiontest_env_CSM", // COMPAT_SKIP_MISSING
+            "type": "pickString",
+            "description": "Value for COMPAT_SKIP_MISSING envvar",
+            "options": ["0", "1"],
+            "default": "0"
+        },
+        {
+            "id": "versiontest_env_CTS", // COMPAT_TEST_SDIST
+            "type": "pickString",
+            "description": "Value for COMPAT_TEST_SDIST envvar",
+            "options": ["0", "1"],
+            "default": "0"
+        },
+        {
+            "id": "versiontest_args",
+            "type": "pickString",
+            "description": "Optional version test args",
+            "options": ["--no-build", "--help", ""],
+            "default": ""
         }
     ]
 }
