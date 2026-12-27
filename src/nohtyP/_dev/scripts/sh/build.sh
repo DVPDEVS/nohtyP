@@ -155,8 +155,6 @@ echo
 echo === Inspecting sdist tarball ===
 tar -tf "$latest_tar"
 
-# TODO: add smoke test
-
 # cd back so python pulls modules from site-packages instead
 cd ..
 
