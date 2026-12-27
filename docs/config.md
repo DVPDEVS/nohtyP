@@ -1,1 +1,1 @@
-# Configuration of hatch, hatchling, and pypi  
+# Configuration of hatch and hatchling

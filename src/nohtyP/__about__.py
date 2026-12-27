@@ -61,5 +61,5 @@ class VERSIONS:
     TRANSPILER_VERSION   :str|None = None
     API_INTERNAL_VERSION :str|None = None
     API_PUBLIC_VERSION   :str|None = None
-    BUILD_SCRIPT_VERSION :str|None = "0.0.2"
+    BUILD_SCRIPT_VERSION :str|None = "0.0.3"
 

@@ -32,6 +32,14 @@ class ContentHook(BuildHookInterface):
                     out[rel] = rel
         return out
 
+    def _load_dev_include(self) -> dict:
+        # files outside ./src
+        return {
+            # src/file.txt : dest/file.md
+            "../docs/syntax_spec.md": "docs/syntax_spec.md",
+            "../.vscode/tasks.json": ".vscode/tasks.json",
+        }
+
     def initialize(self, version: str, build_data: dict) -> None:
         build_data["dev_optional_dependencies"] = (self.metadata.config.get("project", {}).get("optional-dependencies", {}).get("dev", []))
         mode:str = os.getenv("_YP_HATCH_BUILD_MODE", "release")
@@ -62,6 +70,9 @@ class ContentHook(BuildHookInterface):
         # DEV MODE
         # -------------------------
         if mode == "dev":
+            # first include dev files outside ./src
+            build_data["force_include"].update(self._load_dev_include())
+            # then additional
             root = Path("nohtyP")
             for file in root.rglob("*"):
                 if file.is_file() and is_allowed(file, allow_dev=True):
@@ -71,13 +82,15 @@ class ContentHook(BuildHookInterface):
         # SDIST MODE
         # -------------------------
         elif mode == "sdist":
+            # first include dev files outside ./src
+            build_data["force_include"].update(self._load_dev_include())
+            # then additional
             root = Path("nohtyP")
             for file in root.rglob("*"):
                 if file.is_file() and is_allowed(file, allow_dev=True, allow_scripts=True):
                     include_file(file)
             include_file(Path("build_hooks.py"))
             include_file(Path("pyproject.toml"))
-            # TODO: add .vscode/settings.json for test config?
         # -------------------------
         # WHEEL (PROD)
         # -------------------------
