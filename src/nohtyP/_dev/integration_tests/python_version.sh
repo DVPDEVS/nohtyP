@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-#
+
 #! Committed version will continue to be rewritten and tested manually by me. (DVP-F/Carnx)
 #! The current version is NOT to be used.
+
+# install and run the package under several Python versions (default 3.10, 3.12, 3.13) to check version compatibility.
 #
-# test_compat.sh - install and run the package under several Python versions
-# (default 3.10, 3.12, 3.13) to check version compatibility.
-#
-# Builds with build.sh unless --no-build, then per version: throwaway venv, install release wheel, dev wheel and optionally the sdist,
-# run built-in smoke test (TBI) and dump metadata. A failing version does not stop the matrix; #TODO: add smoke test calls
-# the summary at the end lists each version and the script exits non-zero if any failed.
+# Builds with build.sh unless --no-build, then per version: throwaway venv, install release wheel,
+# dev wheel and optionally the sdist, run package entry as smoke test and dump metadata.
+# A failing version does not stop the matrix; the summary at the end lists each version and the script exits non-zero if any failed.
+#? Check --help for argumentation
 
 set -euo pipefail
 STARTDIR=$(pwd)
@@ -23,7 +23,7 @@ COMPAT_SKIP_MISSING=${COMPAT_SKIP_MISSING:-0} # skip a version instead of failin
 
 usage() {
     cat <<EOF
-Usage: test_compat.sh [--no-build]
+Usage: $0 [--no-build | -h | --help]
 
   --no-build   reuse the artifacts already present in src/dist/
   -h, --help   show this help
