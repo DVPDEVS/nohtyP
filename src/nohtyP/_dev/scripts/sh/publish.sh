@@ -30,17 +30,12 @@ TARGET="dist/*"
 # arg handling
 if (( $# >= 1 )); then
     _MODE="$1"
-    if (( $# == 2 )); then
-        if [ "$2" = "install" ]; then
-            INSTALL="1"
-        fi
-    fi
-fi
-
-# fast exit
-if [ -z "$_MODE" ]; then
-    echo "Usage: $0 <mode> [install]" >&2
-    exit 1
+    else
+        cat <<EOF >&2
+Usage:
+  $0 {test|release}
+EOF
+        exit 1
 fi
 
 # create temporary venv
@@ -48,13 +43,13 @@ echo "Creating venv..."
 TEMP_VENV=$(mktemp -d)
 python -m venv "$TEMP_VENV"
 
-# shellcheck disable=SC1091
+# shellcheck disable=SC1091 >&2
 source "$TEMP_VENV/bin/activate"
 
 # update/install deps and then build
 echo "Installing build dependencies..."
-python3 -m pip install --upgrade pip  &> 1> 2> /dev/null
-python3 -m pip install --upgrade twine  &> 1> 2> /dev/null
+python3 -m pip install --upgrade pip  &> /dev/null 1> /dev/null 2> /dev/null
+python3 -m pip install --upgrade twine  &> /dev/null 1> /dev/null 2> /dev/null
 echo "Verifying dependencies..."
 python3 -m pip check
 
@@ -64,9 +59,11 @@ case "$_MODE" in
         python3 -m twine upload -r testpypi dist/*
         ;;
     release)
+        # release is blocked while in dev stage
         python3 -m twine upload -r testpypi dist/*
         ;;
     *)
+        # this will also trigger with '--help', '-h', etc.
         echo "Unknown upload option: '$_MODE'" >&2
         echo "    Expected 'test' or 'release'!" >&2
         exit 1
