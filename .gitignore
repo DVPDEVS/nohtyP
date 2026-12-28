@@ -10,6 +10,20 @@ src/dist/
 # from build scripts
 src/LICENSE*
 
+# exclude all non-script files under _dev/scripts/sh, bat, and syntax_independent
+## sh
+!src/nohtyP/_dev/scripts/sh
+src/nohtyP/_dev/scripts/sh/*
+!src/nohtyP/_dev/scripts/sh/*.sh
+## bat
+!src/nohtyP/_dev/scripts/bat
+src/nohtyP/_dev/scripts/bat/*
+!src/nohtyP/_dev/scripts/bat/*.bat
+## syntax_independent
+!src/nohtyP/_dev/scripts/syntax_independent
+src/nohtyP/_dev/scripts/syntax_independent/*
+!src/nohtyP/_dev/scripts/syntax_independent/*.run
+
 # exclude vscode config dir but include task config
 !.vscode/
 .vscode/*
