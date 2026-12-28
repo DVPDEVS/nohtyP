@@ -14,7 +14,7 @@ class NohtyPInternalFailure(SystemError):
 	Please report any occurrence to the developer along with the traceback.
 	"""
 	def __init__(self, *args) -> None:
-		super().__init__(*args).add_note("Please contact the developer(s) and provide a traceback.")
+		super().__init__(*args)
 
 class NohtyPTokenizerInternalFailure(NohtyPInternalFailure):
 	"""
@@ -22,7 +22,7 @@ class NohtyPTokenizerInternalFailure(NohtyPInternalFailure):
 	Please report any occurrence to the developer along with the traceback.
 	"""
 	def __init__(self, *args) -> None:
-		super().__init__(*args).add_note("Please contact the developer(s) and provide a traceback.")
+		super().__init__(*args)
 
 class NohtyPLexerInternalFailure(NohtyPInternalFailure):
 	"""
@@ -30,7 +30,7 @@ class NohtyPLexerInternalFailure(NohtyPInternalFailure):
 	Please report any occurrence to the developer along with the traceback.
 	"""
 	def __init__(self, *args) -> None:
-		super().__init__(*args).add_note("Please contact the developer(s) and provide a traceback.")
+		super().__init__(*args)
 
 class NohtyPParserInternalFailure(NohtyPInternalFailure):
 	"""
@@ -38,7 +38,7 @@ class NohtyPParserInternalFailure(NohtyPInternalFailure):
 	Please report any occurrence to the developer along with the traceback.
 	"""
 	def __init__(self, *args) -> None:
-		super().__init__(*args).add_note("Please contact the developer(s) and provide a traceback.")
+		super().__init__(*args)
 
 class NohtyPTranspilerInternalFailure(NohtyPInternalFailure):
 	"""
@@ -46,7 +46,7 @@ class NohtyPTranspilerInternalFailure(NohtyPInternalFailure):
 	Please report any occurrence to the developer along with the traceback.
 	"""
 	def __init__(self, *args) -> None:
-		super().__init__(*args).add_note("Please contact the developer(s) and provide a traceback.")
+		super().__init__(*args)
 
 class NohtyPTokenizerSyntaxError(NohtyPBaseSyntaxError):
 	"""

@@ -420,6 +420,7 @@ class Tokenizer(unittest.TestCase):
 			[[0, ''], [0, "f''''"]],
 		]
 	class realistic:
+		# ~860 chars
 		string = """__future__:annotations?fetch;asyncio?fetch;dataclasses:dataclass?fetch;typing:Callable,Optional,TypeAlias?fetch;TypeAlias:Number=int|float;{{{f"calling {fn.__name__}"?print();*args,**kwargs?fn()?return}<-*args,**kwargs<-wrapped<-def;wrapped?return}<-Callable[...,Number]?fn<-tracer->Callable[...,Number]<-def{int:x;None?str|None:name{self.name|anonymous?return}<-self<-method->str<-def{tuple:a,b?match{(a,b)~0=result*~(x,y)~x>y~x-y=result*~(x,y)~x+y=result}{@*2}<-v<-lambda?fn;result?fn()?direct;self.method()?bound;-direct++result?value;value*3//2%5?value;value**2?value;value&7|2^1?value;value<<=1;value~1?value;{bound~value*~0?}?return}*$e*?$e==ZeroDivisionError~-1?return;$e==Exception~-2?return}<-self,int:a,int:b<-calc->Number<-def<-@tracer;{0?asyncio.sleep()?await;self.x,5?self.calc()?return}<-self<-async_calc->int<-def<-async}<-Demo<-class<-@dataclass"""
 		result = []
 		expected = [

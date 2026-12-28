@@ -191,7 +191,7 @@ class AST:
 	def __repr__(node) -> str: # subitems too
 		lines = [
 			f"nohtyP AST form entry",
-			f"Meta: {node.classification}::{node.type} @{node.position}",
+			f"Meta: {node.type}::{node.classification} @{node.position}",
 			f"'{node.raw_value}' ({node.language})",
 			f"Issues: {len(node.issues)}",
 			f"Subentries: {len(node.subentries)}" ]

@@ -31,15 +31,16 @@ class Identify:
 			if _identify_single_lang(langs.GENERIC):
 				if node.classification == classes.Lexer_Known.Generic.UNKNOWN: # friendly reminder that unknown should match '.*'
 					node.add_issue(NohtyPError.NohtyPLexerSyntaxError("Unknown object")) #* Add an issue before returning
+				return node
 		except Exception as e:
 			raise NohtyPError.NohtyPLexerInternalFailure(f"Internal Lexer failure occurred:\n{e}") from e
 		# shouldnt be possible to reach this point.
-		raise NohtyPError.NohtyPLexerInternalFailure(f"[!NoReach]\nFailed to identify element:\n{repr(node)}") # considering using tags for nominally impossible errors
+		raise NohtyPError.NohtyPLexerInternalFailure(f"[!NoReach]\nFailed to identify element:\n{repr(node)}\nIssues:{node.collect_issues()}") # considering using tags for nominally impossible errors
 	def identify_series(elements :AST) -> AST:
 		try:
-			result = AST()
+			result = AST(0, '', entry_types.Lexical)
 			for i in elements:
-				result.append(Identify.identify_single(i))
+				result.add_subentry(Identify.identify_single(i))
 			return result
 		except Exception as e:
-			raise NohtyPError.NohtyPLexerInternalFailure from e
+			raise NohtyPError.NohtyPLexerInternalFailure(f"Unkown error occurred! Dumping AST tree:\n{result.collect_entries()}") from e
