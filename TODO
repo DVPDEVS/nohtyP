@@ -12,4 +12,6 @@ tests - Conversion_Funcs :: add check values
  - Lexer :: fix expectations
  tokenizer :: investigate if this causes issues and nmw add guards
 
+implement namespace-scoped bareword resolution
+
 
