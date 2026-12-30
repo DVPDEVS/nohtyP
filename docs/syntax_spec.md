@@ -10,6 +10,41 @@ File Extension: .yp
 Design Python version: 3.10+  
 *Due to support for `match` statements: see [PEP-634](https://peps.python.org/pep-0634/)*  
 
+## Table of Contents  
+
+- [Undecided syntax](#undecided-syntax)
+- [Optional features](#optional-features)
+- [Core principles](#core-principles)
+- [Lexer rules](#lexer-rules)
+- [Bareword Resolution](#bareword-resolution)
+- [Token separation](#token-separation)
+- [Supported whitespace](#supported-whitespace)
+- [Precendence layering and priority](#precendence-layering-and-priority)
+- [{} Semantics](#-semantics)
+- [Real world compression](#real-world-compression)
+- [Operators(left-to-right precedence)](#operatorsleft-to-right-precedence)
+- [Syntax by category](#syntax-by-category)
+- [Flow operator](#flow-operator)
+- [Assignment types](#assignment-types)
+- [Composite literals](#composite-literals)
+- [Namespace-scoped bareword resolution](#namespace-scoped-bareword-resolution)
+- [Control flow](#control-flow)
+- [Functions(reversed declaration)](#functionsreversed-declaration)
+  - [Rules for functions](#rules-for-functions)
+  - [Function calls and argument passage](#function-calls-and-argument-passage)
+- [Classes(reversed declaration)](#classesreversed-declaration)
+  - [Rules for classes](#rules-for-classes)
+  - [Example](#example)
+- [Scope, Frames, and Error handling (\* family)](#scope-frames-and-error-handling--family)
+  - [Scope and frame definition](#scope-and-frame-definition)
+  - [Operation - \*$name and \*?](#operation---name-and-)
+  - [Global error mode ( `set` )](#global-error-mode--set-)
+- [Meta actions](#meta-actions)
+- [Optional intercompatibility with standard python](#optional-intercompatibility-with-standard-python)
+- [Compression examples](#compression-examples)
+- [Whitespace agnostic parsing example](#whitespace-agnostic-parsing-example)
+- [Runtime](#runtime)
+
 ## Undecided syntax  
 
 - With/open  
@@ -19,7 +54,7 @@ Design Python version: 3.10+
 
 - Interoperability with standard Python  
 
-## CORE PRINCIPLES  
+## Core principles
 
 1. Whitespace is lexically irrelevant - newlines, tabs, spaces are cosmetic only  
 2. Semicolons (;) separate statements - ONLY hard delimiter  
@@ -27,7 +62,7 @@ Design Python version: 3.10+
 4. New operators extend flow without breaking Python semantics  
 5. Barewords implicitly evaluate as strings unless shadowed by an in-scope variable, builtin, known type, or other namespace object.  
 
-## LEXER RULES  
+## Lexer rules
 
 Whitespace (spaces/tabs/newlines) = token separation only, never syntax  
 
@@ -198,13 +233,13 @@ Example:
 { risky() *? "fallback" ? } ? process()     # exception-safe value -> process  
 ```  
 
-## REAL-WORLD COMPRESSION  
+## Real world compression
 
 Example function:  
 
 ! To be remade !  
 
-## OPERATORS (left-to-right precedence)  
+## Operators(left-to-right precedence)  
 
 1. () - function calls, grouping  
 2. { ... } - blocks of execution, ignores semicolon frame delimiting  
@@ -212,9 +247,9 @@ Example function:
 4. ? ?= ~ \*~ - unary flow operators  
 5. ; - statement boundary  
 
-## SYNTAX BY CATEGORY  
+## Syntax by category
 
-### FLOW OPERATOR (?)  
+### Flow operator
 Pipe previous value into next object  
 
 ```yp
@@ -245,7 +280,7 @@ range(0, 5, 1)
 nums
 ```
 
-### ASSIGNMENT & TYPES  
+### Assignment types
 
 ```yp
 Python: num:int = 80085
@@ -323,7 +358,7 @@ print(_block())
 
 Note that listed assignments are performed with the compund assignment below.  
 
-### COMPOSITE LITERALS (#?)  
+### Composite literals
 
 Assign a composite type (tuples, lists, sets, dictionaries) to the following object  
 No brackets - type annotation defines container  
@@ -414,7 +449,7 @@ f"""exquisite\r""":False
 #? namespace_two
 ```
 
-### CONTROL FLOW  
+### Control flow
 
 WHILE (?= { }):  
 
@@ -465,7 +500,7 @@ nohtyP: test ? match { 1, "s", *rest ~ ... }
 # comparing tuple contents to `(1,s,Any*)`
 ```
 
-### FUNCTIONS (reversed declaration)  
+### Functions(reversed declaration)  
 
 The function **body** appears first within a block, `{}`, followed by parameters (with optional defaults and type annotations), then the function name, optionally a return type, ending with `<- def`.  
 
@@ -590,7 +625,7 @@ something(23, **{'else':32})
 something(23, 'else'=32)
 ```
 
-### CLASSES (reversed declaration)  
+### Classes(reversed declaration)  
 
 Classes use the same directional logic as functions.  
 The class **body** appears first within a block, `{}`, followed by optional base classes or mixins, then the name, ending with `<- class`.  
