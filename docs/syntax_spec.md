@@ -323,48 +323,6 @@ print(_block())
 
 Note that listed assignments are performed with the compund assignment below.  
 
-### Namespace-scoped bareword resolution
-
-You can define variable with normally impossible names.  
-In CPython, this can be achieved by doing the following:
-
-```py
-namespace = {
-    1: 3474397347,
-}
-
-exec("print( globals()[1] + globals()[1] )", namespace)
-```
-
-In nohtyP, the transpiler performs this abstraction automatically:
-
-```yp
-1:24,2:16#?ns1
-
-§ns1{
-    1+2?print()
-}
-```
-
-This outputs `40`.  
-
-`§` declares that the following block should execute within the specified namespace,  
-similarly to passing a custom globals dictionary to `exec()`.
-As namespace variables are stored as dictionary entries (See assignment below),  
-their names can be any valid string, bareword, or numeral, not restricted to being Python identifiers.  
-
-Quotation does not apply within namespace scopes; tokens are interpreted as namespace keys,  
-rather than ordinary Python literals.  
-
-Further examples of naming, in expanded format:  
-
-```yp
-'🔥': hello,
-46: -1.48,
-f"""exquisite\r""":False
-#? namespace_two
-```
-
 ### COMPOSITE LITERALS (#?)  
 
 Assign a composite type (tuples, lists, sets, dictionaries) to the following object  
@@ -412,6 +370,48 @@ Which is equivalent to this kind of formatted assignment in Python:
 ```py
 items :tuple[tuple[int]|int] = ((6, 9), 420)
 ((item1, item2), item3) = items
+```
+
+### Namespace-scoped bareword resolution
+
+You can define variables with normally impossible names.  
+In CPython, this can be achieved by doing the following:
+
+```py
+namespace = {
+    1: 3474397347,
+}
+
+exec("print( globals()[1] + globals()[1] )", namespace)
+```
+
+In nohtyP, the transpiler performs this abstraction automatically:
+
+```yp
+1:24,2:16#?ns1
+
+§ns1{
+    1+2?print()
+}
+```
+
+This outputs `40`.  
+
+`§` declares that the following block should execute within the specified namespace,  
+similarly to passing a custom globals dictionary to `exec()`.
+As namespace variables are stored as dictionary entries (See assignment below),  
+their names can be any valid string, bareword, or numeral, not restricted to being Python identifiers.  
+
+Quotation does not apply within namespace scopes; tokens are interpreted as namespace keys,  
+rather than ordinary Python literals.  
+
+Further examples of naming, in expanded format:  
+
+```yp
+'🔥': hello,
+46: -1.48,
+f"""exquisite\r""":False
+#? namespace_two
 ```
 
 ### CONTROL FLOW  
