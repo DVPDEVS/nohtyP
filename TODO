@@ -8,6 +8,10 @@ translator?
 transpiler
 
 
+fix impl not expecting **dict: type decl
+update impl with new syntax - &?, §, with syntax
+look through spec and examples for missing updates to syntax
+
 tests - Conversion_Funcs :: add check values
  - Lexer :: fix expectations
  tokenizer :: investigate if this causes issues and nmw add guards

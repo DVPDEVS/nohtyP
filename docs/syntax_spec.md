@@ -25,7 +25,7 @@ Design Python version: 3.10+
 - [Operators(left-to-right precedence)](#operatorsleft-to-right-precedence)
 - [Syntax by category](#syntax-by-category)
 - [Flow operator](#flow-operator)
-- [Assignment types](#assignment-types)
+- [Assignment](#assignment)
 - [Composite literals](#composite-literals)
 - [Namespace-scoped bareword resolution](#namespace-scoped-bareword-resolution)
 - [Control flow](#control-flow)
@@ -280,13 +280,11 @@ range(0, 5, 1)
 nums
 ```
 
-### Assignment types
+### Assignment  
 
 ```yp
 Python: num:int = 80085
 nohtyP: int: 80085 = num
-nohtyP: int: 80085 -> num
-nohtyP: int: 80085 ? num
 ```
 
 The [walrus operator](https://www.w3schools.com/python/python_operators_assign.asp) `:=` is essentially equivalent to this paradigm, which is already suppported by nohtyP:  
@@ -296,7 +294,8 @@ The [walrus operator](https://www.w3schools.com/python/python_operators_assign.a
 # x remains in block-frame namespace here.
 ```
 
-You may consider the following format too:
+This assumes that the type of the assigned variable returns itself in its `__new__` dunder.  
+You may consider the following format too:  
 
 ```yp
 { text -> var1 ? } ? print()
@@ -306,11 +305,10 @@ However, this is assigning a variable inside a new block frame and flowing the r
 roughly attempting this in python:
 
 ```py
-def _block():
-    _t = type("text")
-    var1 = _t.__new__(_t, "text")
-    return var1
-print(_block())
+def _block(value: Any) -> Any:
+    _t = type(value)
+    return _t.__new__(_t, value)
+print(_block("text"))
 ```
 
 After the _block() function call completes, its local name binding `var1` is discarded.  
@@ -362,13 +360,14 @@ Note that listed assignments are performed with the compund assignment below.
 
 Assign a composite type (tuples, lists, sets, dictionaries) to the following object  
 No brackets - type annotation defines container  
+Dictionaries maintain key-value ordering partly due to type declaration compatibility.  
 
 ```yp
 Python: ls:dict = {"type": "dict", "val": 8}
-nohtyP: dict:"type":"dict","val":8 #? ls
+nohtyP: dict:"type":"dict","val":8 &? ls
 
-nohtyP: list: string1 string2 #? one
-nohtyP: dict[str, str|int]: value1:30 val2:hi #? two
+nohtyP: list: string1 string2 &? one
+nohtyP: dict[str, str|int]: value1:30 val2:hi &? two
 ```
 
 As a complication, lists and tuples passed into functions like range() need to be unpacked:  
@@ -380,11 +379,11 @@ range(*[1,2,1])
 This is marked in the type declaration as such:  
 
 ```yp
-*: 1 2 1 ? range()
-list: 2 45 3 #? var1 ; *: var1 ? range()
+*list: 1 2 1 ? range()
+list: 2 45 3 &? var1 ; *: var1 ? range()
 ```
 
-Notice that `?` is used for flowing the list as an argument, and not `#?`-assigning.  
+Notice that `?` is used for flowing the list as an argument, and not `&?`-assigning.  
 
 Lest `range()` throws an exception. That's the price to pay for not passing arguments normally :)  
 If it's declared to be unpacked, the translator will mark the passed object for unpacking at the next operation using the object.  
@@ -397,7 +396,7 @@ On the upside, this forces type declaring in some capacity and is just good prac
 Additionally, assignment of container items to variables can be performed as such:  
 
 ```yp
-*:(69,420) #? list:(item1,item2)
+*:(69,420) &? list:(item1,item2)
 ```
 
 Which is equivalent to this kind of formatted assignment in Python:  
@@ -423,7 +422,7 @@ exec("print( globals()[1] + globals()[1] )", namespace)
 In nohtyP, the transpiler performs this abstraction automatically:
 
 ```yp
-1:24,2:16#?ns1
+1:24,2:16&?ns1
 
 §ns1{
     1+2?print()
@@ -480,7 +479,7 @@ COMPREHENSIONS (? ~ { ? }):
 
 ```yp
 Python: list = [x*2 for x in range(10) if x % 2]
-nohtyP: 10 ? range() ? ~ { list: @ % 2 ~ @ * 2 ?} -> list
+nohtyP: 10 ? range() ? ~ { list: @ % 2 ~ @ * 2 ?} = list
 ```
 
 Comprehensions depend on type declarations to be translated correctly into python.  
@@ -502,7 +501,54 @@ nohtyP: test ? match { 1, "s", *rest ~ ... }
 
 ### With/open  
 
-<!--TBD-->
+Normal format in Python:
+
+```py
+with open("../file.txt", "a") as file:
+    file.write(log_statement)
+
+# Conceptually expands to:
+file = open("../file.txt", "a")
+manager = file
+try:
+    value = manager.__enter__()
+    file = value
+    file.append(log_statement)
+except BaseException as e:
+    if not manager.__exit__(type(e), e, e.__traceback__):
+        raise
+else:
+    manager.__exit__(None, None, None)
+```
+
+The nohtyP form uses an unpack-marked dictionary entry with a modifier, similar to decorators on a block frame - as seen below.  
+
+```yp
+{
+    log_statement ? file.write()
+} <- *dict:
+    file: *list: "../file.txt", "a" ? open(),
+```
+
+This also allows for simple stacking:  
+
+```yp
+{
+    source.read() ? destination.write()
+} <- *dict:
+    source: *list: "input.txt", "r" ? open(),
+    destination: *list: "output.txt", "w" ? open(),
+```
+
+is equivalent to:
+
+```py
+with open("input.txt", "r") as source, \
+     open("output.txt", "w") as destination:
+    destination.write(source.read())
+```
+
+Here the resulting `file` variable is immediately flowed into 
 
 ### Functions(reversed declaration)  
 
@@ -514,7 +560,7 @@ def check(number1:int = 0) -> bool:
     return bool(number1)
 
 nohtyP:
-{ number1 ? bool() ? return } <- int: 0 ? number1 <- check -> bool <- def
+{ number1 ? bool() ? return } <- int: 0 = number1 <- check -> bool <- def
 ```
 
 #### Rules for functions  
@@ -597,18 +643,31 @@ while True:
 async with AsyncResource() as resource:
     await resource.do_work()
 
-# Full form is:
-resource = await AsyncResource().__aenter__()
+# Full form is conceptually:
+manager = AsyncResource()
+resource = await manager.__aenter__()
 try:
     await resource.do_work()
-except Exception as e:
-    if not await AsyncResource().__aexit__(type(e), e, e.__traceback__):
+except BaseException as e:
+    if not await manager.__aexit__(
+        type(e),
+        e,
+        e.__traceback__
+    ):
         raise
-    else:
-        await AsyncResource().__aexit__(None, None, None)
+else:
+    await manager.__aexit__(None, None, None)
 ```
 
-As such, i have to decide on how to handle `with` and `open` first.  
+This becomes itself in this form, as with regular `with`/`open()`.  
+
+```yp
+{
+    resource.do_work()
+} <- *dict:
+    resource: AsyncResource(),
+    <- async
+```
 
 #### Function calls and argument passage  
 
