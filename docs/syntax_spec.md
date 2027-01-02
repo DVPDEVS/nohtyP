@@ -659,7 +659,7 @@ This becomes itself in this form, as with regular `with`/`open()`.
 
 ```yp
 {
-    resource.do_work()
+    resource.do_work() -> await
 } <- *dict:
     resource: AsyncResource(),
     <- async
