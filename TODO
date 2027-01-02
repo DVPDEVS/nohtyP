@@ -14,4 +14,6 @@ tests - Conversion_Funcs :: add check values
 
 implement namespace-scoped bareword resolution
 
+rewrite of syntax spec after finishing implementation v0.1.0 release
+
 

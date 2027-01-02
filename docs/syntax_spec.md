@@ -1,4 +1,4 @@
-# nohtyP Syntax Specification (.yp files)  
+# nohtyP Syntax Specification  
 
 Superset of Python designed to transpile into standard python.  
 
@@ -500,6 +500,10 @@ nohtyP: test ? match { 1, "s", *rest ~ ... }
 # comparing tuple contents to `(1,s,Any*)`
 ```
 
+### With/open  
+
+<!--TBD-->
+
 ### Functions(reversed declaration)  
 
 The function **body** appears first within a block, `{}`, followed by parameters (with optional defaults and type annotations), then the function name, optionally a return type, ending with `<- def`.  
@@ -600,8 +604,8 @@ try:
 except Exception as e:
     if not await AsyncResource().__aexit__(type(e), e, e.__traceback__):
         raise
-else:
-    await AsyncResource().__aexit__(None, None, None)
+    else:
+        await AsyncResource().__aexit__(None, None, None)
 ```
 
 As such, i have to decide on how to handle `with` and `open` first.  
