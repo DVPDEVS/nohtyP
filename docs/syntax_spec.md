@@ -649,11 +649,7 @@ resource = await manager.__aenter__()
 try:
     await resource.do_work()
 except BaseException as e:
-    if not await manager.__aexit__(
-        type(e),
-        e,
-        e.__traceback__
-    ):
+    if not await manager.__aexit__(type(e), e, e.__traceback__):
         raise
 else:
     await manager.__aexit__(None, None, None)
